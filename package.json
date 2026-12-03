@@ -1,0 +1,95 @@
+{
+  "name": "litha-coffee-brew",
+  "version": "0.0.0-development",
+  "description": "Lightweight, customizable and accessible coffee-inspired loading web components built with Stencil.",
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "stencil",
+    "loader",
+    "spinner",
+    "coffee"
+  ],
+  "homepage": "https://github.com/tghouaiel-private/Litha-Coffee-brew#readme",
+  "bugs": {
+    "url": "https://github.com/tghouaiel-private/Litha-Coffee-brew/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tghouaiel-private/Litha-Coffee-brew.git"
+  },
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./components/index.d.ts",
+      "default": "./components/index.js"
+    },
+    "./components/*": "./components/*",
+    "./loader": {
+      "types": "./loader/index.d.ts",
+      "import": "./loader/index.js",
+      "require": "./loader/index.cjs.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs.js",
+  "module": "./components/index.js",
+  "types": "./components/index.d.ts",
+  "collection": "./dist/collection/collection-manifest.json",
+  "files": [
+    "components/",
+    "dist/",
+    "loader/"
+  ],
+  "scripts": {
+    "build": "stencil build",
+    "build:storybook": "stencil build && storybook build",
+    "dev": "stencil build && run-p -s \"dev:*\"",
+    "dev:stencil": "stencil build --watch",
+    "dev:storybook": "storybook dev -p 6006",
+    "fix": "eslint --fix . && prettier --write .",
+    "lint": "eslint . && prettier --check .",
+    "prepare": "husky",
+    "release": "semantic-release",
+    "test": "stencil test --spec --passWithNoTests"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "proseWrap": "always"
+  },
+  "release": {
+    "branches": [
+      "main"
+    ]
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "10.0.1",
+    "@stencil/core": "4.45.6",
+    "@storybook/web-components-vite": "11.0.2",
+    "@types/jest": "29.5.14",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "husky": "9.1.7",
+    "jest": "29.7.0",
+    "jest-cli": "29.7.0",
+    "lit": "3.3.3",
+    "npm-run-all2": "8.0.4",
+    "prettier": "3.10.2",
+    "semantic-release": "25.0.9",
+    "storybook": "11.0.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}
