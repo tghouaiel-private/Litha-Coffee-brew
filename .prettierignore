@@ -1,8 +1,9 @@
-components/
-dist/
-loader/
-www/
-storybook-static/
+/components/
+/dist/
+/loader/
+/www/
+/storybook-static/
 src/components.d.ts
+src/components/*/readme.md
 package-lock.json
 CHANGELOG.md

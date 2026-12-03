@@ -17,6 +17,10 @@ export const config: Config = {
     {
       type: 'docs-readme',
     },
+    {
+      type: 'docs-custom-elements-manifest',
+      file: 'dist/custom-elements.json',
+    },
   ],
   validatePrimaryPackageOutputTarget: true,
 }
