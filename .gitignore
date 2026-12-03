@@ -1,0 +1,14 @@
+node_modules/
+*.log
+
+# Stencil build output
+.stencil/
+components/
+dist/
+loader/
+www/
+
+# Storybook build output
+storybook-static/
+
+.DS_Store
