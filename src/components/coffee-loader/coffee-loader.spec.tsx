@@ -94,4 +94,14 @@ describe('litha-coffee-loader', () => {
 
     expect(page.root?.getAttribute('aria-label')).toBe('Chargement')
   })
+
+  it('speaks English when the closest lang is English', async () => {
+    const page = await render(
+      '<p lang="en"><litha-coffee-loader phase="ready"></litha-coffee-loader></p>',
+    )
+    const loader = page.body.querySelector('litha-coffee-loader')
+
+    expect(loader?.getAttribute('aria-label')).toBe('Brewing coffee')
+    expect(loader?.getAttribute('aria-valuetext')).toBe('Coffee ready')
+  })
 })

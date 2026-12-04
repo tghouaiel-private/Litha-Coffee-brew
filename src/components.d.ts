@@ -6,52 +6,141 @@
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { CoffeeLoaderMotion, CoffeeLoaderPhase, CoffeeLoaderSize } from "./components/coffee-loader/coffee-loader";
+import { CoffeeLoaderMotion as CoffeeLoaderMotion1, CoffeeLoaderPhase as CoffeeLoaderPhase1 } from "./components/coffee-loader/coffee-loader";
+import { CoffeeModalCloseDetail, CoffeeModalTask, CoffeeModalVariant } from "./components/coffee-modal/coffee-modal";
 export { CoffeeLoaderMotion, CoffeeLoaderPhase, CoffeeLoaderSize } from "./components/coffee-loader/coffee-loader";
+export { CoffeeLoaderMotion as CoffeeLoaderMotion1, CoffeeLoaderPhase as CoffeeLoaderPhase1 } from "./components/coffee-loader/coffee-loader";
+export { CoffeeModalCloseDetail, CoffeeModalTask, CoffeeModalVariant } from "./components/coffee-modal/coffee-modal";
 export namespace Components {
     /**
-     * The `<litha-coffee-loader>` element displays a Litha espresso machine
-     * brewing into a glass. The gauge and the coffee level follow `progress`;
-     * without a `progress` value the loader is indeterminate. When `phase` is
-     * `ready`, the glass is full and steaming.
+     * L'élément `<litha-coffee-loader>` affiche une machine Litha Espresso qui
+     * verse un café dans un verre. Le manomètre et le niveau du café suivent
+     * `progress` ; sans valeur de `progress`, la progression est inconnue. Quand
+     * `phase` vaut `ready`, le verre est plein et fumant.
      */
     interface LithaCoffeeLoader {
         /**
-          * Shows activity without a known progress: the gauge needle swings. Implied when `progress` is unset.
+          * Montre une activité sans progression connue : l'aiguille du manomètre oscille. Implicite quand `progress` n'a pas de valeur.
           * @default false
          */
         "indeterminate"?: boolean;
         /**
-          * The accessible name of the loader.
-          * @default 'Préparation du café'
+          * Le nom accessible. Par défaut « Préparation du café », ou « Brewing coffee » quand le `lang` le plus proche est l'anglais.
          */
         "label"?: string;
         /**
-          * `reduced` turns off every animation. Animations are also turned off when the user prefers reduced motion.
+          * `reduced` coupe toutes les animations. Elles sont aussi coupées quand l'utilisateur préfère réduire les mouvements.
           * @default 'full'
          */
         "motion"?: CoffeeLoaderMotion;
         /**
-          * `brewing` while loading, `ready` once done (full glass, steam and check mark).
+          * `brewing` pendant le chargement, `ready` une fois terminé (verre plein, vapeur et coche).
           * @default 'brewing'
          */
         "phase"?: CoffeeLoaderPhase;
         /**
-          * The brewing progress, from 0 to 100. Leave it unset for an indeterminate loader.
+          * La progression, de 0 à 100. Sans valeur, la progression est inconnue.
          */
         "progress"?: number;
         /**
-          * The loader's size: `small` is 48px wide, `standard` 120px and `large` 320px. The height keeps the 320 × 360 ratio.
+          * La taille : `small` fait 48 px de large, `standard` 120 px et `large` 320 px. La hauteur garde le rapport 320 × 360.
           * @default 'standard'
          */
         "size"?: CoffeeLoaderSize;
     }
+    /**
+     * L'élément `<litha-coffee-modal>` est une fenêtre modale dans laquelle un
+     * café coule pendant un chargement. Son slot `media` contient un
+     * `<litha-coffee-loader>` piloté par les propriétés `progress`, `phase`,
+     * `indeterminate` et `motion` de la fenêtre ; placez votre propre élément
+     * dans le slot pour le remplacer. Pendant la préparation, la fenêtre ne peut
+     * pas être fermée. Une fois `phase` à `ready`, le bouton de fermeture, le
+     * bouton d'action et Échap la ferment, tout comme `autoClose`.
+     * Pilotez-la avec ses propriétés, avec `start()`, `setProgress()`,
+     * `finish()` et `stop()`, ou donnez une promesse à `brew()`.
+     */
+    interface LithaCoffeeModal {
+        /**
+          * Le texte du bouton affiché une fois prête. Par défaut « Continuer ».
+         */
+        "actionLabel"?: string;
+        /**
+          * Ferme la fenêtre ce nombre de millisecondes après qu'elle est prête. Sans valeur, elle attend l'utilisateur.
+         */
+        "autoClose"?: number;
+        /**
+          * Ouvre la fenêtre pendant que `task` s'exécute, puis la passe à « prêt ». `task` est une promesse, ou une fonction qui reçoit `report(progress)` et renvoie une promesse. Se résout avec le résultat de la tâche ; si elle échoue, la fenêtre se ferme et l'erreur est renvoyée.
+         */
+        "brew": <T>(task: CoffeeModalTask<T>) => Promise<T>;
+        /**
+          * Le nom accessible du bouton de fermeture. Par défaut « Fermer ».
+         */
+        "closeLabel"?: string;
+        /**
+          * Remplit le verre et passe la fenêtre à « prêt » : l'utilisateur peut la fermer, et `autoClose` commence à compter.
+         */
+        "finish": () => Promise<void>;
+        /**
+          * Le titre. Par défaut « Votre café coule… », puis « Votre café est prêt » (en anglais quand le `lang` le plus proche est l'anglais).
+         */
+        "heading"?: string;
+        /**
+          * Montre une activité sans progression connue. Implicite quand `progress` n'a pas de valeur.
+          * @default false
+         */
+        "indeterminate"?: boolean;
+        /**
+          * Le message sous le titre, annoncé aux lecteurs d'écran quand il change. Par défaut « Extraction en cours… », puis « Tout est chargé. Bonne dégustation ! ».
+         */
+        "message"?: string;
+        /**
+          * `reduced` coupe toutes les animations. Elles sont aussi coupées quand l'utilisateur préfère réduire les mouvements.
+          * @default 'full'
+         */
+        "motion"?: CoffeeLoaderMotion1;
+        /**
+          * Affiche la fenêtre. Repasse à `false` quand la fenêtre se ferme d'elle-même.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * `brewing` pendant le chargement, `ready` une fois terminé. Seule une fenêtre prête peut être fermée par l'utilisateur.
+          * @default 'brewing'
+         */
+        "phase"?: CoffeeLoaderPhase1;
+        /**
+          * La progression, de 0 à 100. Sans valeur, la progression est inconnue.
+         */
+        "progress"?: number;
+        /**
+          * Règle la progression, de 0 à 100. Sans valeur, revient à une progression inconnue.
+         */
+        "setProgress": (progress?: number) => Promise<void>;
+        /**
+          * Ouvre la fenêtre et lance la préparation, à `progress` (de 0 à 100), ou avec une progression inconnue sans valeur.
+         */
+        "start": (progress?: number) => Promise<void>;
+        /**
+          * Ferme la fenêtre tout de suite, prête ou non. N'émet pas `lithaClose`.
+         */
+        "stop": () => Promise<void>;
+        /**
+          * `card` est une fenêtre centrée, `sheet` un panneau en bas d'écran. `auto` est une carte qui devient panneau sur les écrans de 480 px de large ou moins.
+          * @default 'auto'
+         */
+        "variant"?: CoffeeModalVariant;
+    }
+}
+export interface LithaCoffeeModalCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLLithaCoffeeModalElement;
 }
 declare global {
     /**
-     * The `<litha-coffee-loader>` element displays a Litha espresso machine
-     * brewing into a glass. The gauge and the coffee level follow `progress`;
-     * without a `progress` value the loader is indeterminate. When `phase` is
-     * `ready`, the glass is full and steaming.
+     * L'élément `<litha-coffee-loader>` affiche une machine Litha Espresso qui
+     * verse un café dans un verre. Le manomètre et le niveau du café suivent
+     * `progress` ; sans valeur de `progress`, la progression est inconnue. Quand
+     * `phase` vaut `ready`, le verre est plein et fumant.
      */
     interface HTMLLithaCoffeeLoaderElement extends Components.LithaCoffeeLoader, HTMLStencilElement {
     }
@@ -59,47 +148,151 @@ declare global {
         prototype: HTMLLithaCoffeeLoaderElement;
         new (): HTMLLithaCoffeeLoaderElement;
     };
+    interface HTMLLithaCoffeeModalElementEventMap {
+        "lithaOpen": void;
+        "lithaReady": void;
+        "lithaClose": CoffeeModalCloseDetail;
+    }
+    /**
+     * L'élément `<litha-coffee-modal>` est une fenêtre modale dans laquelle un
+     * café coule pendant un chargement. Son slot `media` contient un
+     * `<litha-coffee-loader>` piloté par les propriétés `progress`, `phase`,
+     * `indeterminate` et `motion` de la fenêtre ; placez votre propre élément
+     * dans le slot pour le remplacer. Pendant la préparation, la fenêtre ne peut
+     * pas être fermée. Une fois `phase` à `ready`, le bouton de fermeture, le
+     * bouton d'action et Échap la ferment, tout comme `autoClose`.
+     * Pilotez-la avec ses propriétés, avec `start()`, `setProgress()`,
+     * `finish()` et `stop()`, ou donnez une promesse à `brew()`.
+     */
+    interface HTMLLithaCoffeeModalElement extends Components.LithaCoffeeModal, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLLithaCoffeeModalElementEventMap>(type: K, listener: (this: HTMLLithaCoffeeModalElement, ev: LithaCoffeeModalCustomEvent<HTMLLithaCoffeeModalElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLLithaCoffeeModalElementEventMap>(type: K, listener: (this: HTMLLithaCoffeeModalElement, ev: LithaCoffeeModalCustomEvent<HTMLLithaCoffeeModalElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLLithaCoffeeModalElement: {
+        prototype: HTMLLithaCoffeeModalElement;
+        new (): HTMLLithaCoffeeModalElement;
+    };
     interface HTMLElementTagNameMap {
         "litha-coffee-loader": HTMLLithaCoffeeLoaderElement;
+        "litha-coffee-modal": HTMLLithaCoffeeModalElement;
     }
 }
 declare namespace LocalJSX {
     /**
-     * The `<litha-coffee-loader>` element displays a Litha espresso machine
-     * brewing into a glass. The gauge and the coffee level follow `progress`;
-     * without a `progress` value the loader is indeterminate. When `phase` is
-     * `ready`, the glass is full and steaming.
+     * L'élément `<litha-coffee-loader>` affiche une machine Litha Espresso qui
+     * verse un café dans un verre. Le manomètre et le niveau du café suivent
+     * `progress` ; sans valeur de `progress`, la progression est inconnue. Quand
+     * `phase` vaut `ready`, le verre est plein et fumant.
      */
     interface LithaCoffeeLoader {
         /**
-          * Shows activity without a known progress: the gauge needle swings. Implied when `progress` is unset.
+          * Montre une activité sans progression connue : l'aiguille du manomètre oscille. Implicite quand `progress` n'a pas de valeur.
           * @default false
          */
         "indeterminate"?: boolean;
         /**
-          * The accessible name of the loader.
-          * @default 'Préparation du café'
+          * Le nom accessible. Par défaut « Préparation du café », ou « Brewing coffee » quand le `lang` le plus proche est l'anglais.
          */
         "label"?: string;
         /**
-          * `reduced` turns off every animation. Animations are also turned off when the user prefers reduced motion.
+          * `reduced` coupe toutes les animations. Elles sont aussi coupées quand l'utilisateur préfère réduire les mouvements.
           * @default 'full'
          */
         "motion"?: CoffeeLoaderMotion;
         /**
-          * `brewing` while loading, `ready` once done (full glass, steam and check mark).
+          * `brewing` pendant le chargement, `ready` une fois terminé (verre plein, vapeur et coche).
           * @default 'brewing'
          */
         "phase"?: CoffeeLoaderPhase;
         /**
-          * The brewing progress, from 0 to 100. Leave it unset for an indeterminate loader.
+          * La progression, de 0 à 100. Sans valeur, la progression est inconnue.
          */
         "progress"?: number;
         /**
-          * The loader's size: `small` is 48px wide, `standard` 120px and `large` 320px. The height keeps the 320 × 360 ratio.
+          * La taille : `small` fait 48 px de large, `standard` 120 px et `large` 320 px. La hauteur garde le rapport 320 × 360.
           * @default 'standard'
          */
         "size"?: CoffeeLoaderSize;
+    }
+    /**
+     * L'élément `<litha-coffee-modal>` est une fenêtre modale dans laquelle un
+     * café coule pendant un chargement. Son slot `media` contient un
+     * `<litha-coffee-loader>` piloté par les propriétés `progress`, `phase`,
+     * `indeterminate` et `motion` de la fenêtre ; placez votre propre élément
+     * dans le slot pour le remplacer. Pendant la préparation, la fenêtre ne peut
+     * pas être fermée. Une fois `phase` à `ready`, le bouton de fermeture, le
+     * bouton d'action et Échap la ferment, tout comme `autoClose`.
+     * Pilotez-la avec ses propriétés, avec `start()`, `setProgress()`,
+     * `finish()` et `stop()`, ou donnez une promesse à `brew()`.
+     */
+    interface LithaCoffeeModal {
+        /**
+          * Le texte du bouton affiché une fois prête. Par défaut « Continuer ».
+         */
+        "actionLabel"?: string;
+        /**
+          * Ferme la fenêtre ce nombre de millisecondes après qu'elle est prête. Sans valeur, elle attend l'utilisateur.
+         */
+        "autoClose"?: number;
+        /**
+          * Le nom accessible du bouton de fermeture. Par défaut « Fermer ».
+         */
+        "closeLabel"?: string;
+        /**
+          * Le titre. Par défaut « Votre café coule… », puis « Votre café est prêt » (en anglais quand le `lang` le plus proche est l'anglais).
+         */
+        "heading"?: string;
+        /**
+          * Montre une activité sans progression connue. Implicite quand `progress` n'a pas de valeur.
+          * @default false
+         */
+        "indeterminate"?: boolean;
+        /**
+          * Le message sous le titre, annoncé aux lecteurs d'écran quand il change. Par défaut « Extraction en cours… », puis « Tout est chargé. Bonne dégustation ! ».
+         */
+        "message"?: string;
+        /**
+          * `reduced` coupe toutes les animations. Elles sont aussi coupées quand l'utilisateur préfère réduire les mouvements.
+          * @default 'full'
+         */
+        "motion"?: CoffeeLoaderMotion1;
+        /**
+          * Émis quand la fenêtre se ferme d'elle-même : l'utilisateur l'a fermée (bouton de fermeture, bouton d'action ou Échap) ou `autoClose` est écoulé. La fermer depuis le code (`open = false` ou `stop()`) n'émet rien.
+         */
+        "onLithaClose"?: (event: LithaCoffeeModalCustomEvent<CoffeeModalCloseDetail>) => void;
+        /**
+          * Émis quand la fenêtre s'ouvre.
+         */
+        "onLithaOpen"?: (event: LithaCoffeeModalCustomEvent<void>) => void;
+        /**
+          * Émis quand `phase` passe à `ready`.
+         */
+        "onLithaReady"?: (event: LithaCoffeeModalCustomEvent<void>) => void;
+        /**
+          * Affiche la fenêtre. Repasse à `false` quand la fenêtre se ferme d'elle-même.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * `brewing` pendant le chargement, `ready` une fois terminé. Seule une fenêtre prête peut être fermée par l'utilisateur.
+          * @default 'brewing'
+         */
+        "phase"?: CoffeeLoaderPhase1;
+        /**
+          * La progression, de 0 à 100. Sans valeur, la progression est inconnue.
+         */
+        "progress"?: number;
+        /**
+          * `card` est une fenêtre centrée, `sheet` un panneau en bas d'écran. `auto` est une carte qui devient panneau sur les écrans de 480 px de large ou moins.
+          * @default 'auto'
+         */
+        "variant"?: CoffeeModalVariant;
     }
 
     interface LithaCoffeeLoaderAttributes {
@@ -110,9 +303,23 @@ declare namespace LocalJSX {
         "motion": CoffeeLoaderMotion;
         "label": string;
     }
+    interface LithaCoffeeModalAttributes {
+        "open": boolean;
+        "phase": CoffeeLoaderPhase;
+        "progress": number;
+        "autoClose": number;
+        "indeterminate": boolean;
+        "motion": CoffeeLoaderMotion;
+        "variant": CoffeeModalVariant;
+        "heading": string;
+        "message": string;
+        "actionLabel": string;
+        "closeLabel": string;
+    }
 
     interface IntrinsicElements {
         "litha-coffee-loader": Omit<LithaCoffeeLoader, keyof LithaCoffeeLoaderAttributes> & { [K in keyof LithaCoffeeLoader & keyof LithaCoffeeLoaderAttributes]?: LithaCoffeeLoader[K] } & { [K in keyof LithaCoffeeLoader & keyof LithaCoffeeLoaderAttributes as `attr:${K}`]?: LithaCoffeeLoaderAttributes[K] } & { [K in keyof LithaCoffeeLoader & keyof LithaCoffeeLoaderAttributes as `prop:${K}`]?: LithaCoffeeLoader[K] };
+        "litha-coffee-modal": Omit<LithaCoffeeModal, keyof LithaCoffeeModalAttributes> & { [K in keyof LithaCoffeeModal & keyof LithaCoffeeModalAttributes]?: LithaCoffeeModal[K] } & { [K in keyof LithaCoffeeModal & keyof LithaCoffeeModalAttributes as `attr:${K}`]?: LithaCoffeeModalAttributes[K] } & { [K in keyof LithaCoffeeModal & keyof LithaCoffeeModalAttributes as `prop:${K}`]?: LithaCoffeeModal[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -120,12 +327,24 @@ declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
             /**
-             * The `<litha-coffee-loader>` element displays a Litha espresso machine
-             * brewing into a glass. The gauge and the coffee level follow `progress`;
-             * without a `progress` value the loader is indeterminate. When `phase` is
-             * `ready`, the glass is full and steaming.
+             * L'élément `<litha-coffee-loader>` affiche une machine Litha Espresso qui
+             * verse un café dans un verre. Le manomètre et le niveau du café suivent
+             * `progress` ; sans valeur de `progress`, la progression est inconnue. Quand
+             * `phase` vaut `ready`, le verre est plein et fumant.
              */
             "litha-coffee-loader": LocalJSX.IntrinsicElements["litha-coffee-loader"] & JSXBase.HTMLAttributes<HTMLLithaCoffeeLoaderElement>;
+            /**
+             * L'élément `<litha-coffee-modal>` est une fenêtre modale dans laquelle un
+             * café coule pendant un chargement. Son slot `media` contient un
+             * `<litha-coffee-loader>` piloté par les propriétés `progress`, `phase`,
+             * `indeterminate` et `motion` de la fenêtre ; placez votre propre élément
+             * dans le slot pour le remplacer. Pendant la préparation, la fenêtre ne peut
+             * pas être fermée. Une fois `phase` à `ready`, le bouton de fermeture, le
+             * bouton d'action et Échap la ferment, tout comme `autoClose`.
+             * Pilotez-la avec ses propriétés, avec `start()`, `setProgress()`,
+             * `finish()` et `stop()`, ou donnez une promesse à `brew()`.
+             */
+            "litha-coffee-modal": LocalJSX.IntrinsicElements["litha-coffee-modal"] & JSXBase.HTMLAttributes<HTMLLithaCoffeeModalElement>;
         }
     }
 }

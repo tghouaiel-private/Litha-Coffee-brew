@@ -1,0 +1,421 @@
+/*
+ * Theme: the same public `--litha-*` tokens as `<litha-coffee-loader>`, set
+ * on the element or any ancestor. Defaults follow the Litha Espresso brand.
+ */
+:host {
+  --_primary: var(--litha-color-primary, #165c2e);
+  --_primary-dark: var(
+    --litha-color-primary-dark,
+    color-mix(in srgb, var(--_primary) 72%, #000)
+  );
+  --_cream: var(--litha-color-cream, #fef6ec);
+  --_latte: var(--litha-color-latte, #f2e5d4);
+  --_accent: var(--litha-color-accent, var(--_accent));
+  --_ink: var(--litha-color-ink, var(--_ink));
+  --_muted: color-mix(in srgb, var(--_ink) 75%, var(--_cream));
+  --_surface: color-mix(in srgb, var(--_cream) 40%, #fff);
+  --_halo: color-mix(in srgb, var(--_latte) 50%, var(--_cream));
+  --_handle: color-mix(in srgb, var(--_latte) 82%, var(--_ink));
+  --_backdrop: var(
+    --litha-coffee-modal-backdrop,
+    color-mix(in srgb, var(--_ink) 45%, transparent)
+  );
+
+  /* Litha brand typefaces. The page has to load them (see the readme). */
+  --_font: var(
+    --litha-coffee-modal-font,
+    var(--litha-font-body, 'Open Sans', system-ui, sans-serif)
+  );
+  --_heading-font: var(
+    --litha-coffee-modal-heading-font,
+    var(--litha-font-heading, 'Poppins', system-ui, sans-serif)
+  );
+
+  display: contents;
+}
+
+/* Card: a centered dialog. */
+.modal {
+  --stage-height: 300px;
+  --halo-size: 250px;
+  --halo-top: 34px;
+  --media-width: 236px;
+
+  box-sizing: border-box;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 20px 24px 24px;
+  overflow: auto;
+  border: 1px solid var(--_latte);
+  border-radius: 28px;
+  background: var(--_cream);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--_ink) 8%, transparent),
+    0 28px 70px -18px color-mix(in srgb, var(--_primary) 45%, transparent);
+  color: var(--_ink);
+  font-family: var(--_font);
+}
+
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.modal:focus {
+  outline: none;
+}
+
+/*
+ * ::backdrop doesn't inherit custom properties in every browser: keep a
+ * plain fallback so the page is always dimmed.
+ */
+.modal::backdrop {
+  background: var(
+    --litha-coffee-modal-backdrop,
+    var(--_backdrop, rgb(41 43 38 / 45%))
+  );
+}
+
+.handle {
+  display: none;
+  align-self: center;
+  width: 40px;
+  height: 5px;
+  margin-bottom: -6px;
+  border-radius: 3px;
+  background: var(--_handle);
+}
+
+/*
+ * Sheet: a bottom sheet. `auto` turns into one on narrow screens; keep both
+ * rule sets the same.
+ */
+.modal[data-variant='sheet'] {
+  --stage-height: 260px;
+  --halo-size: 220px;
+  --halo-top: 26px;
+  --media-width: 206px;
+
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto 0 0;
+  padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -18px 50px -14px
+    color-mix(in srgb, var(--_primary) 35%, transparent);
+}
+
+.modal[data-variant='sheet'] .handle {
+  display: block;
+}
+
+.modal[data-variant='sheet'] .hint {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .modal[data-variant='auto'] {
+    --stage-height: 260px;
+    --halo-size: 220px;
+    --halo-top: 26px;
+    --media-width: 206px;
+
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -18px 50px -14px
+      color-mix(in srgb, var(--_primary) 35%, transparent);
+  }
+
+  .modal[data-variant='auto'] .handle {
+    display: block;
+  }
+
+  .modal[data-variant='auto'] .hint {
+    display: none;
+  }
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--_primary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.brand .f-primary {
+  fill: var(--_primary);
+}
+
+.brand .s-cream {
+  stroke: var(--_cream);
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--_latte);
+  border-radius: 22px;
+  background: var(--_surface);
+  color: var(--_ink);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--_halo);
+}
+
+/* Stage holding the loader */
+.stage {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: var(--stage-height);
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--_latte);
+}
+
+.halo {
+  position: absolute;
+  top: var(--halo-top);
+  left: 50%;
+  width: var(--halo-size);
+  height: var(--halo-size);
+  border-radius: 50%;
+  background: var(--_halo);
+  transform: translateX(-50%);
+}
+
+.media {
+  position: relative;
+  line-height: 0;
+}
+
+.loader {
+  --litha-coffee-loader-width: var(--media-width);
+}
+
+/* Title and message */
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+  color: var(--_ink);
+  font-family: var(--_heading-font);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.message {
+  margin: 0;
+  color: var(--_muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Progress bar, then buttons once ready */
+.footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 76px;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.progress-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--_muted);
+  font-size: 13px;
+}
+
+.progress-value {
+  color: var(--_primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--_latte);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--_primary);
+}
+
+[data-indeterminate='true'] .bar {
+  width: 40%;
+}
+
+[data-motion='full'] .bar {
+  transition: width 0.6s ease-out;
+}
+
+[data-motion='full'][data-indeterminate='true'] .bar {
+  width: 38%;
+  animation: slide 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--_primary);
+  color: var(--_cream);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action:hover {
+  background: var(--_primary-dark);
+}
+
+.close:focus-visible,
+.action:focus-visible {
+  outline: 3px solid var(--_accent);
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--_muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Entrances */
+[data-motion='full'][open] {
+  animation: rise 0.32s ease-out both;
+}
+
+[data-motion='full'][data-variant='sheet'][open] {
+  animation-name: slide-up;
+}
+
+@media (max-width: 480px) {
+  [data-motion='full'][data-variant='auto'][open] {
+    animation-name: slide-up;
+  }
+}
+
+[data-motion='full'] .close,
+[data-motion='full'] .action {
+  animation: fade 0.4s ease-out both;
+}
+
+[data-motion='full'] .action {
+  animation-delay: 0.1s;
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(270%);
+  }
+}
+
+@keyframes fade {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slide-up {
+  0% {
+    transform: translateY(100%);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
