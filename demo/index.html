@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Litha Coffee Brew · Démo</title>
+    <meta
+      name="description"
+      content="Démo de Litha Coffee Brew : une fenêtre de chargement où une machine Litha Espresso prépare un café pendant que votre application charge."
+    />
+    <meta name="theme-color" content="#165c2e" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@500;600;700&display=swap"
+    />
+    <script type="module" src="build/litha.esm.js"></script>
+    <style>
+      :root {
+        --primary: var(--litha-color-primary, #165c2e);
+        --cream: var(--litha-color-cream, #fef6ec);
+        --latte: var(--litha-color-latte, #f2e5d4);
+        --ink: var(--litha-color-ink, #292b26);
+        --muted: color-mix(in srgb, var(--ink) 72%, var(--cream));
+        --card: color-mix(in srgb, var(--cream) 45%, #fff);
+
+        color-scheme: light;
+        font-family: 'Open Sans', system-ui, sans-serif;
+        line-height: 1.55;
+        color: var(--ink);
+        background: var(--cream);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      a {
+        color: var(--primary);
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: 'Poppins', system-ui, sans-serif;
+        line-height: 1.2;
+      }
+
+      :focus-visible {
+        outline: 3px solid #b69a72;
+        outline-offset: 2px;
+      }
+
+      .wrap {
+        width: min(1080px, 100% - 32px);
+        margin-inline: auto;
+      }
+
+      .skip {
+        position: absolute;
+        left: 16px;
+        top: -60px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .skip:focus {
+        top: 16px;
+      }
+
+      /* Hero */
+      header {
+        background: var(--primary);
+        color: var(--cream);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 32px;
+        align-items: center;
+        padding-block: 40px 48px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--cream) 75%, var(--primary));
+      }
+
+      .hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(34px, 5vw, 52px);
+      }
+
+      .hero p {
+        max-width: 52ch;
+        margin: 0 0 24px;
+        font-size: 18px;
+      }
+
+      .hero-art {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        justify-self: center;
+        width: min(360px, 80vw);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--latte);
+        box-shadow: 0 0 0 14px color-mix(in srgb, var(--cream) 12%, transparent);
+      }
+
+      .hero-art litha-coffee-loader {
+        --litha-coffee-loader-width: 66%;
+      }
+
+      /* Let long code lines scroll instead of widening the columns. */
+      .hero > *,
+      .grid > * {
+        min-width: 0;
+      }
+
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .links a {
+        padding: 10px 18px;
+        border: 1px solid color-mix(in srgb, var(--cream) 40%, transparent);
+        border-radius: 999px;
+        color: var(--cream);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .links a:hover {
+        background: color-mix(in srgb, var(--cream) 12%, transparent);
+      }
+
+      /* Sections */
+      main section {
+        padding-block: 48px 8px;
+      }
+
+      section > h2 {
+        margin: 0 0 6px;
+        font-size: 28px;
+      }
+
+      .lead {
+        max-width: 65ch;
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .card {
+        padding: 24px;
+        border: 1px solid var(--latte);
+        border-radius: 20px;
+        background: var(--card);
+      }
+
+      .card h3 {
+        margin: 0 0 16px;
+        font-size: 18px;
+      }
+
+      .actions {
+        display: grid;
+        gap: 12px;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .primary,
+      .secondary {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: 100%;
+        min-height: 56px;
+        padding: 12px 18px;
+        border-radius: 14px;
+        text-align: left;
+      }
+
+      .primary {
+        border: 0;
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .primary:hover {
+        background: color-mix(in srgb, var(--primary) 80%, #000);
+      }
+
+      .secondary {
+        border: 1px solid var(--latte);
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .secondary:hover {
+        border-color: var(--primary);
+      }
+
+      .actions strong {
+        font-weight: 600;
+      }
+
+      .actions small {
+        font-size: 13px;
+        opacity: 0.8;
+      }
+
+      .secondary-chip {
+        padding: 7px 14px;
+        border: 1px solid var(--latte);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      .secondary-chip:hover {
+        border-color: var(--primary);
+      }
+
+      .status {
+        min-height: 1.5em;
+        margin: 16px 0 0;
+        font-weight: 600;
+      }
+
+      .status[data-kind='error'] {
+        color: #a3261b;
+      }
+
+      /* Settings */
+      fieldset {
+        margin: 0 0 18px;
+        padding: 0;
+        border: 0;
+      }
+
+      legend,
+      .field > span {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .segmented {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .segmented label {
+        position: relative;
+      }
+
+      .segmented input {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .segmented span {
+        display: block;
+        padding: 7px 14px;
+        border: 1px solid var(--latte);
+        border-radius: 999px;
+        background: #fff;
+        font-size: 14px;
+      }
+
+      .segmented input:checked + span {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .segmented input:focus-visible + span {
+        outline: 3px solid #b69a72;
+        outline-offset: 2px;
+      }
+
+      .colors {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      .colors label {
+        display: grid;
+        gap: 4px;
+        font-size: 13px;
+      }
+
+      input[type='color'] {
+        width: 100%;
+        height: 40px;
+        padding: 2px;
+        border: 1px solid var(--latte);
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+      }
+
+      .check input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--primary);
+      }
+
+      pre {
+        margin: 0;
+        padding: 16px;
+        overflow-x: auto;
+        border-radius: 14px;
+        background: var(--ink);
+        color: var(--cream);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .log {
+        max-height: 180px;
+        margin: 12px 0 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .log li + li {
+        margin-top: 4px;
+      }
+
+      /* Loader section */
+      .machines {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: center;
+        gap: 32px;
+        padding: 24px;
+        border-radius: 20px;
+        background: var(--latte);
+      }
+
+      .machines figure {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        margin: 0;
+      }
+
+      .machines figcaption {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--primary);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 14px;
+      }
+
+      footer {
+        margin-top: 56px;
+        padding-block: 28px;
+        border-top: 1px solid var(--latte);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      @media (max-width: 800px) {
+        .hero,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-art {
+          order: -1;
+        }
+
+        .colors {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      html:has(litha-coffee-modal[open]) {
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#essayer">Aller à la démo</a>
+
+    <header>
+      <div class="wrap hero">
+        <div>
+          <p class="eyebrow">Litha Espresso · La Nuit de l'Info</p>
+          <h1>Faites couler le café, pas les performances.</h1>
+          <p>
+            Une fenêtre de chargement dans laquelle une machine Litha Espresso
+            prépare votre café pendant que l'application charge. Un Web
+            Component accessible, personnalisable et sans framework.
+          </p>
+          <nav class="links" aria-label="Liens du projet">
+            <a href="#essayer">Essayer</a>
+            <a href="storybook/">Storybook</a>
+            <a href="https://www.npmjs.com/package/litha-coffee-brew">npm</a>
+            <a href="https://github.com/tghouaiel-private/Litha-Coffee-brew"
+              >GitHub</a
+            >
+          </nav>
+        </div>
+        <div class="hero-art">
+          <litha-coffee-loader
+            id="hero-loader"
+            size="large"
+            label="Machine Litha Espresso en démonstration"
+          ></litha-coffee-loader>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="essayer" class="wrap">
+        <h2>Essayez la fenêtre</h2>
+        <p class="lead">
+          Lancez un chargement : la fenêtre s'ouvre, le café coule au rythme de
+          la progression, puis le verre est prêt. Réglez la fenêtre à droite, le
+          code correspondant s'affiche en dessous.
+        </p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Lancer un chargement</h3>
+            <div class="actions">
+              <button class="primary" type="button" id="run-progress">
+                <strong>Avec progression</strong>
+                <small>Une tâche qui indique son avancement de 0 à 100 %</small>
+              </button>
+              <button class="secondary" type="button" id="run-indeterminate">
+                <strong>Sans progression</strong>
+                <small>Une simple promesse : la durée est inconnue</small>
+              </button>
+              <button class="secondary" type="button" id="run-failure">
+                <strong>Avec une erreur</strong>
+                <small>La tâche échoue : la fenêtre se ferme</small>
+              </button>
+            </div>
+            <p class="status" id="status" role="status"></p>
+
+            <h3>Événements</h3>
+            <ol class="log" id="log" aria-label="Journal des événements">
+              <li>En attente d'un chargement…</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h3>Réglages</h3>
+
+            <fieldset>
+              <legend>Présentation</legend>
+              <div class="segmented">
+                <label
+                  ><input
+                    type="radio"
+                    name="variant"
+                    value="auto"
+                    checked
+                  /><span>Auto</span></label
+                >
+                <label
+                  ><input type="radio" name="variant" value="card" /><span
+                    >Carte</span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="variant" value="sheet" /><span
+                    >Panneau</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Fermeture une fois prêt</legend>
+              <div class="segmented">
+                <label
+                  ><input type="radio" name="autoclose" value="" /><span
+                    >Par l'utilisateur</span
+                  ></label
+                >
+                <label
+                  ><input
+                    type="radio"
+                    name="autoclose"
+                    value="1500"
+                    checked
+                  /><span>Après 1,5 s</span></label
+                >
+                <label
+                  ><input type="radio" name="autoclose" value="3000" /><span
+                    >Après 3 s</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Langue</legend>
+              <div class="segmented">
+                <label
+                  ><input type="radio" name="lang" value="fr" checked /><span
+                    >Français</span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="lang" value="en" /><span
+                    >English</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Couleurs</legend>
+              <div class="segmented" style="margin-bottom: 12px">
+                <button
+                  class="secondary-chip"
+                  type="button"
+                  data-preset="litha"
+                >
+                  Litha
+                </button>
+                <button
+                  class="secondary-chip"
+                  type="button"
+                  data-preset="bordeaux"
+                >
+                  Bordeaux
+                </button>
+                <button
+                  class="secondary-chip"
+                  type="button"
+                  data-preset="ocean"
+                >
+                  Océan
+                </button>
+              </div>
+              <div class="colors">
+                <label
+                  >Machine
+                  <input type="color" data-token="primary" value="#165c2e"
+                /></label>
+                <label
+                  >Café <input type="color" data-token="coffee" value="#68432f"
+                /></label>
+                <label
+                  >Fond <input type="color" data-token="cream" value="#fef6ec"
+                /></label>
+                <label
+                  >Scène <input type="color" data-token="latte" value="#f2e5d4"
+                /></label>
+              </div>
+            </fieldset>
+
+            <label class="check"
+              ><input type="checkbox" id="reduced" /> Réduire les
+              mouvements</label
+            >
+          </div>
+        </div>
+
+        <h3 style="margin: 28px 0 12px">Code correspondant</h3>
+        <pre><code id="snippet"></code></pre>
+      </section>
+
+      <section class="wrap" aria-labelledby="machine-title">
+        <h2 id="machine-title">La machine seule</h2>
+        <p class="lead">
+          <code>&lt;litha-coffee-loader&gt;</code> s'utilise aussi sans fenêtre,
+          dans un bouton, une carte ou une page.
+        </p>
+        <div class="machines">
+          <figure>
+            <litha-coffee-loader
+              class="demo-loader"
+              size="small"
+              progress="40"
+            ></litha-coffee-loader>
+            <figcaption>small</figcaption>
+          </figure>
+          <figure>
+            <litha-coffee-loader
+              class="demo-loader"
+              size="standard"
+              progress="40"
+            ></litha-coffee-loader>
+            <figcaption>standard</figcaption>
+          </figure>
+          <figure>
+            <litha-coffee-loader
+              class="demo-loader"
+              style="--litha-coffee-loader-width: 200px"
+              progress="40"
+            ></litha-coffee-loader>
+            <figcaption>200 px</figcaption>
+          </figure>
+        </div>
+        <div class="card" style="margin-top: 16px">
+          <label class="field" for="loader-progress"
+            ><span
+              >Progression : <output id="loader-value">40 %</output></span
+            ></label
+          >
+          <input
+            id="loader-progress"
+            type="range"
+            min="0"
+            max="100"
+            value="40"
+          />
+          <div class="row">
+            <label class="check"
+              ><input type="checkbox" id="loader-indeterminate" /> Progression
+              inconnue</label
+            >
+            <label class="check"
+              ><input type="checkbox" id="loader-ready" /> Café prêt</label
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="install-title">
+        <h2 id="install-title">Installer</h2>
+        <p class="lead">
+          Avec npm, ou directement depuis un CDN. Toute la documentation est
+          dans le
+          <a
+            href="https://github.com/tghouaiel-private/Litha-Coffee-brew#readme"
+            >README</a
+          >.
+        </p>
+        <div class="grid">
+          <pre><code>npm install litha-coffee-brew</code></pre>
+          <pre><code>&lt;script type="module"
+  src="https://cdn.jsdelivr.net/npm/litha-coffee-brew/dist/litha/litha.esm.js"&gt;
+&lt;/script&gt;</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Réalisé par l'équipe <strong>Thors hammer</strong> pour le défi Litha
+        Espresso de La Nuit de l'Info. Licence MIT.
+      </div>
+    </footer>
+
+    <litha-coffee-modal id="modal" auto-close="1500"></litha-coffee-modal>
+
+    <script type="module">
+      const $ = (selector) => document.querySelector(selector)
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+      const modal = $('#modal')
+      const status = $('#status')
+      const log = $('#log')
+
+      const PRESETS = {
+        litha: {
+          primary: '#165c2e',
+          coffee: '#68432f',
+          cream: '#fef6ec',
+          latte: '#f2e5d4',
+        },
+        bordeaux: {
+          primary: '#7a2e1d',
+          coffee: '#4a2a1c',
+          cream: '#fff8f2',
+          latte: '#f3e1d6',
+        },
+        ocean: {
+          primary: '#1d4e7a',
+          coffee: '#5b3a28',
+          cream: '#f4f8fb',
+          latte: '#dde8f1',
+        },
+      }
+
+      // --- Event log -------------------------------------------------------
+
+      let started = 0
+      const addLog = (text) => {
+        if (log.dataset.empty !== 'false') {
+          log.textContent = ''
+          log.dataset.empty = 'false'
+        }
+        const seconds = ((performance.now() - started) / 1000).toFixed(1)
+        const item = document.createElement('li')
+        item.textContent = `${seconds} s · ${text}`
+        log.append(item)
+        log.scrollTop = log.scrollHeight
+      }
+
+      modal.addEventListener('lithaOpen', () => addLog('lithaOpen'))
+      modal.addEventListener('lithaReady', () => addLog('lithaReady'))
+      modal.addEventListener('lithaClose', (event) =>
+        addLog(`lithaClose { reason: '${event.detail.reason}' }`),
+      )
+
+      // --- Loading scenarios -----------------------------------------------
+
+      const run = async (task, success) => {
+        status.textContent = ''
+        delete status.dataset.kind
+        log.textContent = ''
+        log.dataset.empty = 'false'
+        started = performance.now()
+        try {
+          const result = await modal.brew(task)
+          status.textContent = success(result)
+        } catch (error) {
+          addLog(`erreur : ${error.message}`)
+          status.dataset.kind = 'error'
+          status.textContent = `Le chargement a échoué : ${error.message}.`
+        }
+      }
+
+      $('#run-progress').addEventListener('click', () =>
+        run(
+          async (report) => {
+            let progress = 0
+            report(progress)
+            while (progress < 100) {
+              await wait(220 + Math.random() * 280)
+              progress = Math.min(100, progress + 4 + Math.random() * 11)
+              report(Math.round(progress))
+            }
+            return 12
+          },
+          (count) => `${count} commandes chargées.`,
+        ),
+      )
+
+      $('#run-indeterminate').addEventListener('click', () =>
+        run(
+          wait(3200).then(() => 'profil'),
+          () => 'Profil chargé.',
+        ),
+      )
+
+      $('#run-failure').addEventListener('click', () =>
+        run(
+          async (report) => {
+            report(20)
+            await wait(900)
+            report(55)
+            await wait(900)
+            throw new Error('la machine est en panne')
+          },
+          () => '',
+        ),
+      )
+
+      // --- Settings --------------------------------------------------------
+
+      const settings = () => ({
+        variant: $('input[name="variant"]:checked').value,
+        autoClose: $('input[name="autoclose"]:checked').value,
+        lang: $('input[name="lang"]:checked').value,
+        reduced: $('#reduced').checked,
+        colors: Object.fromEntries(
+          [...document.querySelectorAll('input[data-token]')].map((input) => [
+            input.dataset.token,
+            input.value,
+          ]),
+        ),
+      })
+
+      const allLoaders = () =>
+        document.querySelectorAll('litha-coffee-loader, litha-coffee-modal')
+
+      const apply = () => {
+        const s = settings()
+
+        modal.variant = s.variant
+        if (s.autoClose) {
+          modal.autoClose = Number(s.autoClose)
+        } else {
+          modal.autoClose = undefined
+          modal.removeAttribute('auto-close')
+        }
+        modal.lang = s.lang
+        for (const element of allLoaders()) {
+          element.motion = s.reduced ? 'reduced' : 'full'
+        }
+
+        const changed = Object.entries(s.colors).filter(
+          ([token, value]) => PRESETS.litha[token] !== value,
+        )
+        for (const [token, value] of Object.entries(s.colors)) {
+          document.documentElement.style.setProperty(
+            `--litha-color-${token}`,
+            value,
+          )
+        }
+
+        // The matching markup.
+        const attributes = []
+        if (s.variant !== 'auto') attributes.push(`variant="${s.variant}"`)
+        if (s.autoClose) attributes.push(`auto-close="${s.autoClose}"`)
+        if (s.lang !== 'fr') attributes.push(`lang="${s.lang}"`)
+        if (s.reduced) attributes.push('motion="reduced"')
+        const css = changed.length
+          ? `<style>\n  :root {\n${changed
+              .map(([token, value]) => `    --litha-color-${token}: ${value};`)
+              .join('\n')}\n  }\n</style>\n\n`
+          : ''
+        $('#snippet').textContent =
+          `${css}<litha-coffee-modal${attributes.map((a) => `\n  ${a}`).join('')}${
+            attributes.length ? '\n' : ''
+          }></litha-coffee-modal>\n\n<script type="module">\n  const modal = document.querySelector('litha-coffee-modal')\n  const data = await modal.brew(fetch('/api/donnees').then((r) => r.json()))\n</` +
+          'script>'
+      }
+
+      document.querySelectorAll('.card input').forEach((input) => {
+        if (!input.closest('#loader-progress, .row')) {
+          input.addEventListener('input', apply)
+        }
+      })
+
+      document.querySelectorAll('[data-preset]').forEach((button) =>
+        button.addEventListener('click', () => {
+          const preset = PRESETS[button.dataset.preset]
+          for (const input of document.querySelectorAll('input[data-token]')) {
+            input.value = preset[input.dataset.token]
+          }
+          apply()
+        }),
+      )
+
+      // Follow the OS setting by default.
+      $('#reduced').checked = matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+
+      // --- Standalone loaders ----------------------------------------------
+
+      const loaders = document.querySelectorAll('.demo-loader')
+      const updateLoaders = () => {
+        const progress = Number($('#loader-progress').value)
+        const indeterminate = $('#loader-indeterminate').checked
+        const ready = $('#loader-ready').checked
+        $('#loader-value').textContent = `${progress} %`
+        $('#loader-progress').disabled = indeterminate || ready
+        for (const loader of loaders) {
+          loader.progress = indeterminate ? undefined : progress
+          loader.phase = ready ? 'ready' : 'brewing'
+        }
+      }
+      for (const id of [
+        '#loader-progress',
+        '#loader-indeterminate',
+        '#loader-ready',
+      ]) {
+        $(id).addEventListener('input', updateLoaders)
+      }
+
+      // --- Hero: brews, rests, brews again ---------------------------------
+
+      const hero = $('#hero-loader')
+      const loopHero = async () => {
+        for (;;) {
+          // Reduced motion: a still, full glass.
+          if ($('#reduced').checked) {
+            hero.phase = 'ready'
+            await wait(500)
+            continue
+          }
+          hero.phase = 'brewing'
+          for (let progress = 0; progress <= 100; progress += 5) {
+            if ($('#reduced').checked) break
+            hero.progress = progress
+            await wait(260)
+          }
+          hero.phase = 'ready'
+          await wait(3500)
+        }
+      }
+
+      await customElements.whenDefined('litha-coffee-modal')
+      apply()
+      updateLoaders()
+      loopHero()
+    </script>
+  </body>
+</html>

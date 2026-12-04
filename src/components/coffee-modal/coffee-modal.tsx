@@ -1,6 +1,17 @@
 import type { ComponentInterface, EventEmitter } from '@stencil/core'
-import { Component, Event, Host, h, Prop, Watch } from '@stencil/core'
+import {
+  Component,
+  Element,
+  Event,
+  Host,
+  h,
+  Method,
+  Prop,
+  Watch,
+} from '@stencil/core'
 
+import type { Strings } from '../../utils/strings'
+import { stringsFor } from '../../utils/strings'
 import type {
   CoffeeLoaderMotion,
   CoffeeLoaderPhase,
@@ -8,19 +19,36 @@ import type {
 
 export type CoffeeModalVariant = 'card' | 'sheet' | 'auto'
 
+/** Pourquoi la fenêtre s'est fermée d'elle-même. */
+export interface CoffeeModalCloseDetail {
+  /** `user` : bouton de fermeture, bouton d'action ou Échap. `auto` : `autoClose`. */
+  reason: 'user' | 'auto'
+}
+
+/**
+ * Ce qu'attend `brew()` : une promesse, ou une fonction qui reçoit une
+ * fonction `report` pour la progression (de 0 à 100) et renvoie une promesse.
+ */
+export type CoffeeModalTask<T> =
+  Promise<T> | ((report: (progress: number) => void) => Promise<T>)
+
 let instanceCount = 0
 
 /**
- * The `<litha-coffee-modal>` element is a modal dialog that shows a coffee
- * brewing while something loads. Its `media` slot holds a
- * `<litha-coffee-loader>` driven by the modal's own `progress`, `phase`,
- * `indeterminate` and `motion`; put your own element in the slot to replace
- * it. While brewing the modal cannot be dismissed. Once `phase` is `ready`,
- * the close button, the "Continuer" button and Escape close it.
+ * L'élément `<litha-coffee-modal>` est une fenêtre modale dans laquelle un
+ * café coule pendant un chargement. Son slot `media` contient un
+ * `<litha-coffee-loader>` piloté par les propriétés `progress`, `phase`,
+ * `indeterminate` et `motion` de la fenêtre ; placez votre propre élément
+ * dans le slot pour le remplacer. Pendant la préparation, la fenêtre ne peut
+ * pas être fermée. Une fois `phase` à `ready`, le bouton de fermeture, le
+ * bouton d'action et Échap la ferment, tout comme `autoClose`.
  *
- * @slot media - Replaces the built-in loader shown in the modal's stage.
+ * Pilotez-la avec ses propriétés, avec `start()`, `setProgress()`,
+ * `finish()` et `stop()`, ou donnez une promesse à `brew()`.
  *
- * @part dialog - The `<dialog>` element.
+ * @slot media - Remplace la machine affichée dans la scène de la fenêtre.
+ *
+ * @part dialog - L'élément `<dialog>`.
  */
 @Component({
   tag: 'litha-coffee-modal',
@@ -29,77 +57,188 @@ let instanceCount = 0
 })
 export class CoffeeModal implements ComponentInterface {
   /**
-   * Shows the modal. The modal sets it back to `false` when the user closes
-   * it.
+   * Affiche la fenêtre. Repasse à `false` quand la fenêtre se ferme
+   * d'elle-même.
    */
   @Prop({ mutable: true, reflect: true }) public open?: boolean = false
 
   /**
-   * `brewing` while loading, `ready` once done. Only a ready modal can be
-   * closed.
+   * `brewing` pendant le chargement, `ready` une fois terminé. Seule une
+   * fenêtre prête peut être fermée par l'utilisateur.
    */
-  @Prop() public readonly phase?: CoffeeLoaderPhase = 'brewing'
+  @Prop({ mutable: true }) public phase?: CoffeeLoaderPhase = 'brewing'
 
   /**
-   * The progress, from 0 to 100. Leave it unset for an indeterminate modal.
+   * La progression, de 0 à 100. Sans valeur, la progression est inconnue.
    */
-  @Prop() public readonly progress?: number
+  @Prop({ mutable: true }) public progress?: number
 
   /**
-   * Shows activity without a known progress. Implied when `progress` is
-   * unset.
+   * Ferme la fenêtre ce nombre de millisecondes après qu'elle est prête. Sans
+   * valeur, elle attend l'utilisateur.
+   */
+  @Prop() public readonly autoClose?: number
+
+  /**
+   * Montre une activité sans progression connue. Implicite quand `progress`
+   * n'a pas de valeur.
    */
   @Prop() public readonly indeterminate?: boolean = false
 
   /**
-   * `reduced` turns off every animation. Animations are also turned off when
-   * the user prefers reduced motion.
+   * `reduced` coupe toutes les animations. Elles sont aussi coupées quand
+   * l'utilisateur préfère réduire les mouvements.
    */
   @Prop() public readonly motion?: CoffeeLoaderMotion = 'full'
 
   /**
-   * `card` is a centered dialog, `sheet` a bottom sheet. `auto` is a card that
-   * turns into a sheet on screens 480px wide or narrower.
+   * `card` est une fenêtre centrée, `sheet` un panneau en bas d'écran.
+   * `auto` est une carte qui devient panneau sur les écrans de 480 px de large
+   * ou moins.
    */
   @Prop() public readonly variant?: CoffeeModalVariant = 'auto'
 
   /**
-   * The title. Defaults to "Votre café coule…", then "Votre café est prêt".
+   * Le titre. Par défaut « Votre café coule… », puis « Votre café est prêt »
+   * (en anglais quand le `lang` le plus proche est l'anglais).
    */
   @Prop() public readonly heading?: string
 
   /**
-   * The message under the title, announced to screen readers when it
-   * changes. Defaults to "Extraction en cours…", then "Tout est chargé. Bonne
-   * dégustation !".
+   * Le message sous le titre, annoncé aux lecteurs d'écran quand il change.
+   * Par défaut « Extraction en cours… », puis « Tout est chargé. Bonne
+   * dégustation ! ».
    */
   @Prop() public readonly message?: string
 
   /**
-   * Emitted when the user closes the ready modal: close button, "Continuer"
-   * or Escape.
+   * Le texte du bouton affiché une fois prête. Par défaut « Continuer ».
    */
-  @Event({ eventName: 'lithaClose' }) public lithaClose!: EventEmitter<void>
+  @Prop() public readonly actionLabel?: string
+
+  /**
+   * Le nom accessible du bouton de fermeture. Par défaut « Fermer ».
+   */
+  @Prop() public readonly closeLabel?: string
+
+  /** Émis quand la fenêtre s'ouvre. */
+  @Event({ eventName: 'lithaOpen' }) public lithaOpen!: EventEmitter<void>
+
+  /** Émis quand `phase` passe à `ready`. */
+  @Event({ eventName: 'lithaReady' }) public lithaReady!: EventEmitter<void>
+
+  /**
+   * Émis quand la fenêtre se ferme d'elle-même : l'utilisateur l'a fermée
+   * (bouton de fermeture, bouton d'action ou Échap) ou `autoClose` est
+   * écoulé. La fermer depuis le code (`open = false` ou `stop()`) n'émet
+   * rien.
+   */
+  @Event({ eventName: 'lithaClose' })
+  public lithaClose!: EventEmitter<CoffeeModalCloseDetail>
+
+  @Element() private readonly el!: HTMLElement
 
   readonly #id = `litha-coffee-modal-${++instanceCount}`
 
   #dialog?: HTMLDialogElement | null
   #action?: HTMLButtonElement | null
   #focusAction = false
+  #autoCloseTimer?: ReturnType<typeof setTimeout>
 
   @Watch('open')
-  protected openChanged(): void {
+  protected openChanged(open?: boolean): void {
     this.#syncDialog()
+    if (open) {
+      this.lithaOpen.emit()
+    }
+    this.#scheduleAutoClose()
   }
 
   @Watch('phase')
   protected phaseChanged(phase?: string, previous?: string): void {
-    // Move focus to "Continuer" once it appears.
-    this.#focusAction = phase === 'ready' && previous !== 'ready'
+    const turnedReady = phase === 'ready' && previous !== 'ready'
+    // Move focus to the action button once it appears.
+    this.#focusAction = turnedReady
+    if (turnedReady) {
+      this.lithaReady.emit()
+    }
+    this.#scheduleAutoClose()
+  }
+
+  @Watch('autoClose')
+  protected autoCloseChanged(): void {
+    this.#scheduleAutoClose()
   }
 
   public componentDidLoad(): void {
     this.#syncDialog()
+    if (this.open) {
+      this.lithaOpen.emit()
+    }
+    this.#scheduleAutoClose()
+  }
+
+  public disconnectedCallback(): void {
+    clearTimeout(this.#autoCloseTimer)
+  }
+
+  /**
+   * Ouvre la fenêtre et lance la préparation, à `progress` (de 0 à 100), ou
+   * avec une progression inconnue sans valeur.
+   */
+  @Method()
+  public async start(progress?: number): Promise<void> {
+    this.phase = 'brewing'
+    this.progress = progress
+    this.open = true
+  }
+
+  /**
+   * Règle la progression, de 0 à 100. Sans valeur, revient à une
+   * progression inconnue.
+   */
+  @Method()
+  public async setProgress(progress?: number): Promise<void> {
+    this.progress = progress
+  }
+
+  /**
+   * Remplit le verre et passe la fenêtre à « prêt » : l'utilisateur peut la
+   * fermer, et `autoClose` commence à compter.
+   */
+  @Method()
+  public async finish(): Promise<void> {
+    this.progress = 100
+    this.phase = 'ready'
+  }
+
+  /** Ferme la fenêtre tout de suite, prête ou non. N'émet pas `lithaClose`. */
+  @Method()
+  public async stop(): Promise<void> {
+    this.open = false
+  }
+
+  /**
+   * Ouvre la fenêtre pendant que `task` s'exécute, puis la passe à « prêt ».
+   * `task` est une promesse, ou une fonction qui reçoit `report(progress)` et
+   * renvoie une promesse. Se résout avec le résultat de la tâche ; si elle
+   * échoue, la fenêtre se ferme et l'erreur est renvoyée.
+   */
+  @Method()
+  public async brew<T>(task: CoffeeModalTask<T>): Promise<T> {
+    await this.start()
+    try {
+      const result = await (typeof task === 'function'
+        ? task((progress) => {
+            this.progress = progress
+          })
+        : task)
+      await this.finish()
+      return result
+    } catch (error) {
+      await this.stop()
+      throw error
+    }
   }
 
   public componentDidRender(): void {
@@ -159,25 +298,48 @@ export class CoffeeModal implements ComponentInterface {
     }
   }
 
-  readonly #dismiss = (): void => {
+  /** Arms the `autoClose` timer when the modal is open and ready. */
+  #scheduleAutoClose(): void {
+    clearTimeout(this.#autoCloseTimer)
+    this.#autoCloseTimer = undefined
+    const delay = Number(this.autoClose)
+    if (
+      this.autoClose == null ||
+      !Number.isFinite(delay) ||
+      !this.open ||
+      !this.#ready
+    ) {
+      return
+    }
+    this.#autoCloseTimer = setTimeout(
+      () => this.#dismiss('auto'),
+      Math.max(0, delay),
+    )
+  }
+
+  #dismiss(reason: CoffeeModalCloseDetail['reason']): void {
     if (!this.open) {
       return
     }
     this.open = false
-    this.lithaClose.emit()
+    this.lithaClose.emit({ reason })
+  }
+
+  readonly #onDismissClick = (): void => {
+    this.#dismiss('user')
   }
 
   /** Escape: ignored while brewing, closes once ready. */
   readonly #onCancel = (event: Event): void => {
     event.preventDefault()
     if (this.#ready) {
-      this.#dismiss()
+      this.#dismiss('user')
     }
   }
 
   /** The browser closed the dialog on its own: keep `open` in step. */
   readonly #onClose = (): void => {
-    this.#dismiss()
+    this.#dismiss('user')
   }
 
   public render() {
@@ -188,6 +350,7 @@ export class CoffeeModal implements ComponentInterface {
       !ready && (Boolean(this.indeterminate) || fraction === undefined)
     const percent = Math.round((ready ? 1 : (fraction ?? 0)) * 100)
     const id = this.#id
+    const t = stringsFor(this.el)
 
     return (
       <Host>
@@ -218,16 +381,16 @@ export class CoffeeModal implements ComponentInterface {
                 aria-hidden="true"
               >
                 <ellipse
+                  class="f-primary"
                   cx="12"
                   cy="12"
                   rx="7"
                   ry="10"
                   transform="rotate(-35 12 12)"
-                  fill="#244C38"
                 />
                 <path
+                  class="s-cream"
                   d="M8.4 5.4 C 12.6 9 10.6 15 15.6 18.6"
-                  stroke="#F8F5ED"
                   stroke-width="1.6"
                   fill="none"
                   stroke-linecap="round"
@@ -239,8 +402,8 @@ export class CoffeeModal implements ComponentInterface {
               <button
                 type="button"
                 class="close"
-                aria-label="Fermer"
-                onClick={this.#dismiss}
+                aria-label={this.closeLabel || t.close}
+                onClick={this.#onDismissClick}
               >
                 <svg
                   width="18"
@@ -278,14 +441,10 @@ export class CoffeeModal implements ComponentInterface {
 
           <div class="text">
             <h2 id={`${id}-heading`} class="heading">
-              {this.heading ||
-                (ready ? 'Votre café est prêt' : 'Votre café coule…')}
+              {this.heading || (ready ? t.headingReady : t.headingBrewing)}
             </h2>
             <p id={`${id}-message`} class="message" aria-live="polite">
-              {this.message ||
-                (ready
-                  ? 'Tout est chargé. Bonne dégustation !'
-                  : 'Extraction en cours…')}
+              {this.message || (ready ? t.messageReady : t.messageBrewing)}
             </p>
           </div>
 
@@ -296,9 +455,9 @@ export class CoffeeModal implements ComponentInterface {
                     type="button"
                     class="action"
                     ref={(el) => (this.#action = el)}
-                    onClick={this.#dismiss}
+                    onClick={this.#onDismissClick}
                   >
-                    Continuer
+                    {this.actionLabel || t.action}
                     <svg
                       width="18"
                       height="18"
@@ -315,24 +474,24 @@ export class CoffeeModal implements ComponentInterface {
                       />
                     </svg>
                   </button>,
-                  <p class="hint">ou appuyez sur Échap</p>,
+                  <p class="hint">{t.escapeHint}</p>,
                 ]
-              : this.#renderProgress(indeterminate, percent)}
+              : this.#renderProgress(indeterminate, percent, t)}
           </div>
         </dialog>
       </Host>
     )
   }
 
-  #renderProgress(indeterminate: boolean, percent: number) {
-    const step = indeterminate ? 'Préparation' : 'Extraction'
+  #renderProgress(indeterminate: boolean, percent: number, t: Strings) {
+    const step = indeterminate ? t.stepIndeterminate : t.stepProgress
 
     return (
       <div class="progress">
         <div class="progress-labels" aria-hidden="true">
           <span>{step}</span>
           <span class="progress-value">
-            {indeterminate ? 'en cours' : `${percent} %`}
+            {indeterminate ? t.inProgress : t.percent(percent)}
           </span>
         </div>
         <div
@@ -342,9 +501,7 @@ export class CoffeeModal implements ComponentInterface {
           aria-valuemin="0"
           aria-valuemax="100"
           aria-valuenow={indeterminate ? undefined : String(percent)}
-          aria-valuetext={
-            indeterminate ? 'Préparation en cours' : `${percent} %`
-          }
+          aria-valuetext={indeterminate ? t.loaderBrewing : t.percent(percent)}
         >
           <div
             class="bar"

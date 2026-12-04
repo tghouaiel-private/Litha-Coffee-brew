@@ -15,6 +15,11 @@ export const config: Config = {
       isPrimaryPackageOutputTarget: true,
     },
     {
+      // The demo page (demo/index.html), published to GitHub Pages.
+      type: 'www',
+      serviceWorker: null,
+    },
+    {
       type: 'docs-readme',
     },
     {
@@ -22,5 +27,6 @@ export const config: Config = {
       file: 'dist/custom-elements.json',
     },
   ],
+  srcIndexHtml: 'demo/index.html',
   validatePrimaryPackageOutputTarget: true,
 }

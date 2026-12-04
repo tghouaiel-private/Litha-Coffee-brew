@@ -1,11 +1,20 @@
 import type { Preview } from '@storybook/web-components-vite'
 import { setCustomElementsManifest } from '@storybook/web-components-vite'
 
+import {
+  defineCustomElementLithaCoffeeLoader,
+  defineCustomElementLithaCoffeeModal,
+} from '../components'
 import customElements from '../dist/custom-elements.json'
-import { defineCustomElements } from '../loader'
 
-// Registers all built Stencil components (run `stencil build` first).
-defineCustomElements()
+// Registers the built Stencil components (run `stencil build` first). The
+// custom-elements build is imported statically so Vite bundles it: the lazy
+// `loader` build imports its chunks at runtime and breaks `storybook build`.
+defineCustomElementLithaCoffeeLoader()
+defineCustomElementLithaCoffeeModal()
+
+// The components speak the page's language; the stories are in French.
+document.documentElement.lang = 'fr'
 
 // Feeds component props/events/slots into the Docs page tables.
 setCustomElementsManifest(customElements)

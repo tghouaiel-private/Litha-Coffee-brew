@@ -1,5 +1,7 @@
 import type { ComponentInterface } from '@stencil/core'
-import { Component, Host, h, Prop } from '@stencil/core'
+import { Component, Element, Host, h, Prop } from '@stencil/core'
+
+import { stringsFor } from '../../utils/strings'
 
 export type CoffeeLoaderSize = 'small' | 'standard' | 'large'
 export type CoffeeLoaderPhase = 'brewing' | 'ready'
@@ -11,10 +13,10 @@ const COFFEE_TRAVEL = 76
 let instanceCount = 0
 
 /**
- * The `<litha-coffee-loader>` element displays a Litha espresso machine
- * brewing into a glass. The gauge and the coffee level follow `progress`;
- * without a `progress` value the loader is indeterminate. When `phase` is
- * `ready`, the glass is full and steaming.
+ * L'élément `<litha-coffee-loader>` affiche une machine Litha Espresso qui
+ * verse un café dans un verre. Le manomètre et le niveau du café suivent
+ * `progress` ; sans valeur de `progress`, la progression est inconnue. Quand
+ * `phase` vaut `ready`, le verre est plein et fumant.
  */
 @Component({
   tag: 'litha-coffee-loader',
@@ -23,39 +25,41 @@ let instanceCount = 0
 })
 export class CoffeeLoader implements ComponentInterface {
   /**
-   * The loader's size: `small` is 48px wide, `standard` 120px and `large`
-   * 320px. The height keeps the 320 × 360 ratio.
+   * La taille : `small` fait 48 px de large, `standard` 120 px et `large`
+   * 320 px. La hauteur garde le rapport 320 × 360.
    */
   @Prop() public readonly size?: CoffeeLoaderSize = 'standard'
 
   /**
-   * The brewing progress, from 0 to 100. Leave it unset for an indeterminate
-   * loader.
+   * La progression, de 0 à 100. Sans valeur, la progression est inconnue.
    */
   @Prop() public readonly progress?: number
 
   /**
-   * `brewing` while loading, `ready` once done (full glass, steam and check
-   * mark).
+   * `brewing` pendant le chargement, `ready` une fois terminé (verre plein,
+   * vapeur et coche).
    */
   @Prop() public readonly phase?: CoffeeLoaderPhase = 'brewing'
 
   /**
-   * Shows activity without a known progress: the gauge needle swings. Implied
-   * when `progress` is unset.
+   * Montre une activité sans progression connue : l'aiguille du manomètre
+   * oscille. Implicite quand `progress` n'a pas de valeur.
    */
   @Prop() public readonly indeterminate?: boolean = false
 
   /**
-   * `reduced` turns off every animation. Animations are also turned off when
-   * the user prefers reduced motion.
+   * `reduced` coupe toutes les animations. Elles sont aussi coupées quand
+   * l'utilisateur préfère réduire les mouvements.
    */
   @Prop() public readonly motion?: CoffeeLoaderMotion = 'full'
 
   /**
-   * The accessible name of the loader.
+   * Le nom accessible. Par défaut « Préparation du café », ou « Brewing
+   * coffee » quand le `lang` le plus proche est l'anglais.
    */
-  @Prop() public readonly label?: string = 'Préparation du café'
+  @Prop() public readonly label?: string
+
+  @Element() private readonly el!: HTMLElement
 
   readonly #clipId = `litha-coffee-loader-glass-${++instanceCount}`
 
@@ -99,20 +103,21 @@ export class CoffeeLoader implements ComponentInterface {
     const angle = indeterminate ? -10 : -120 + 240 * p
     const flowing = !ready && animated
     const clip = this.#clipId
+    const t = stringsFor(this.el)
 
     return (
       <Host
         role="progressbar"
-        aria-label={this.label || 'Préparation du café'}
+        aria-label={this.label || t.loaderLabel}
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow={indeterminate ? undefined : String(percent)}
         aria-valuetext={
           ready
-            ? 'Café prêt'
+            ? t.loaderReady
             : indeterminate
-              ? 'Préparation en cours'
-              : `${percent} %`
+              ? t.loaderBrewing
+              : t.percent(percent)
         }
       >
         <div
@@ -131,65 +136,64 @@ export class CoffeeLoader implements ComponentInterface {
 
             {/* Shadow and feet */}
             <ellipse
+              class="f-ink"
               cx="160"
               cy="338"
               rx="126"
               ry="9"
-              fill="#292B26"
               opacity="0.1"
             />
-            <rect x="74" y="312" width="40" height="20" rx="8" fill="#292B26" />
-            <rect
-              x="206"
-              y="312"
-              width="40"
-              height="20"
-              rx="8"
-              fill="#292B26"
-            />
+            <rect class="f-ink" x="74" y="312" width="40" height="20" rx="8" />
+            <rect class="f-ink" x="206" y="312" width="40" height="20" rx="8" />
 
             {/* Cups warming on top */}
-            <rect x="108" y="2" width="26" height="19" rx="7" fill="#F8F5ED" />
-            <rect x="113" y="18" width="16" height="5" rx="2" fill="#E9DDC7" />
-            <rect x="140" y="2" width="26" height="19" rx="7" fill="#F8F5ED" />
-            <rect x="145" y="18" width="16" height="5" rx="2" fill="#E9DDC7" />
-            <rect x="76" y="22" width="168" height="14" rx="7" fill="#B69A72" />
+            <rect class="f-cream" x="108" y="2" width="26" height="19" rx="7" />
+            <rect class="f-latte" x="113" y="18" width="16" height="5" rx="2" />
+            <rect class="f-cream" x="140" y="2" width="26" height="19" rx="7" />
+            <rect class="f-latte" x="145" y="18" width="16" height="5" rx="2" />
+            <rect
+              class="f-accent"
+              x="76"
+              y="22"
+              width="168"
+              height="14"
+              rx="7"
+            />
 
             {/* Body */}
             <rect
+              class="f-primary"
               x="40"
               y="32"
               width="240"
               height="290"
               rx="46"
-              fill="#244C38"
             />
             <rect
+              class="f-cream"
               x="70"
               y="44"
               width="180"
               height="3"
               rx="1.5"
-              fill="#F8F5ED"
               opacity="0.14"
             />
 
             {/* Pressure gauge */}
-            <circle cx="112" cy="86" r="31" fill="#1B3A2B" />
-            <circle cx="112" cy="86" r="25.5" fill="#F8F5ED" />
+            <circle class="f-primary-dark" cx="112" cy="86" r="31" />
+            <circle class="f-cream" cx="112" cy="86" r="25.5" />
             <path
+              class="s-latte"
               d="M95.5 95.5 A19 19 0 1 1 128.5 95.5"
               fill="none"
-              stroke="#E9DDC7"
               stroke-width="3.5"
               stroke-linecap="round"
             />
             <path
-              class="anim tween arc"
+              class="anim tween arc s-primary"
               d="M95.5 95.5 A19 19 0 1 1 128.5 95.5"
               pathLength={100}
               fill="none"
-              stroke="#244C38"
               stroke-width="3.5"
               stroke-linecap="round"
               style={{
@@ -202,13 +206,13 @@ export class CoffeeLoader implements ComponentInterface {
                 style={{ transform: `rotate(${angle.toFixed(1)}deg)` }}
               >
                 <path
+                  class="s-coffee"
                   d="M0 4 L0 -15"
-                  stroke="#68432F"
                   stroke-width="2.6"
                   stroke-linecap="round"
                 />
               </g>
-              <circle r="3.6" fill="#292B26" />
+              <circle class="f-ink" r="3.6" />
             </g>
 
             {/* Brand */}
@@ -224,25 +228,24 @@ export class CoffeeLoader implements ComponentInterface {
               ESPRESSO
             </text>
             <circle
-              class="anim led"
+              class={`anim led ${ready ? 'f-cream' : 'f-accent'}`}
               cx="248"
               cy="60"
               r="4.5"
-              fill={ready ? '#F8F5ED' : '#B69A72'}
             />
 
             {/* Steam wand */}
             <path
+              class="s-primary-dark"
               d="M262 132 C 274 150 274 190 264 212"
               fill="none"
-              stroke="#1B3A2B"
               stroke-width="7"
               stroke-linecap="round"
             />
             <path
+              class="s-accent"
               d="M262 132 C 274 150 274 190 264 212"
               fill="none"
-              stroke="#B69A72"
               stroke-width="3"
               stroke-linecap="round"
               opacity="0.55"
@@ -250,71 +253,64 @@ export class CoffeeLoader implements ComponentInterface {
 
             {/* Brew recess, group head and portafilter */}
             <rect
+              class="f-primary-dark"
               x="72"
               y="126"
               width="176"
               height="174"
               rx="28"
-              fill="#1B3A2B"
             />
+            <rect class="f-ink" x="118" y="122" width="84" height="22" rx="8" />
             <rect
-              x="118"
-              y="122"
-              width="84"
-              height="22"
-              rx="8"
-              fill="#292B26"
-            />
-            <rect
+              class="f-metal"
               x="126"
               y="141"
               width="68"
               height="15"
               rx="7.5"
-              fill="#3B3E37"
             />
             <rect
+              class="f-accent"
               x="190"
               y="144.5"
               width="68"
               height="9"
               rx="4.5"
-              fill="#B69A72"
             />
             <rect
+              class="f-metal"
               x="151"
               y="153"
               width="7"
               height="11"
               rx="2.5"
-              fill="#3B3E37"
             />
             <rect
+              class="f-metal"
               x="162"
               y="153"
               width="7"
               height="11"
               rx="2.5"
-              fill="#3B3E37"
             />
 
             {/* Coffee streams */}
             {!ready && [
               <rect
+                class="f-coffee"
                 x="153.2"
                 y="163"
                 width="2.6"
                 height="112"
                 rx="1.3"
-                fill="#68432F"
               />,
               <rect
+                class="f-coffee"
                 x="164.2"
                 y="163"
                 width="2.6"
                 height="112"
                 rx="1.3"
-                fill="#68432F"
               />,
             ]}
             {flowing &&
@@ -325,63 +321,62 @@ export class CoffeeLoader implements ComponentInterface {
                 [164.5, '-.54s'],
               ].map(([x, delay]) => (
                 <rect
-                  class="anim flow"
+                  class="anim flow f-flow"
                   x={String(x)}
                   y="160"
                   width="2"
                   height="9"
                   rx="1"
-                  fill="#B08463"
                   style={{ animationDelay: String(delay) }}
                 />
               ))}
 
             {/* Drip tray */}
             <rect
+              class="f-ink"
               x="92"
               y="276"
               width="136"
               height="13"
               rx="6.5"
-              fill="#292B26"
             />
             <rect
+              class="f-metal-light"
               x="104"
               y="281"
               width="10"
               height="3"
               rx="1.5"
-              fill="#4A4D45"
             />
             <rect
+              class="f-metal-light"
               x="122"
               y="281"
               width="10"
               height="3"
               rx="1.5"
-              fill="#4A4D45"
             />
             <rect
+              class="f-metal-light"
               x="188"
               y="281"
               width="10"
               height="3"
               rx="1.5"
-              fill="#4A4D45"
             />
             <rect
+              class="f-metal-light"
               x="206"
               y="281"
               width="10"
               height="3"
               rx="1.5"
-              fill="#4A4D45"
             />
 
             {/* Glass and coffee */}
             <path
+              class="f-cream"
               d="M124 195 L130 270 Q131 277 138 277 L182 277 Q189 277 190 270 L196 195 Z"
-              fill="#F8F5ED"
               opacity="0.14"
             />
             <g clip-path={`url(#${clip})`}>
@@ -391,59 +386,64 @@ export class CoffeeLoader implements ComponentInterface {
                   transform: `translateY(${((1 - p) * COFFEE_TRAVEL).toFixed(2)}px)`,
                 }}
               >
-                <rect x="120" y="203" width="80" height="80" fill="#68432F" />
-                <rect x="120" y="248" width="80" height="35" fill="#5A3928" />
-                <rect x="120" y="201" width="80" height="7" fill="#C7A77C" />
+                <rect class="f-coffee" x="120" y="203" width="80" height="80" />
                 <rect
+                  class="f-coffee-dark"
+                  x="120"
+                  y="248"
+                  width="80"
+                  height="35"
+                />
+                <rect class="f-crema" x="120" y="201" width="80" height="7" />
+                <rect
+                  class="f-crema-dark"
                   x="120"
                   y="207"
                   width="80"
                   height="2"
-                  fill="#8A5E42"
                   opacity="0.7"
                 />
                 {flowing && (
                   <ellipse
-                    class="anim ripple"
+                    class="anim ripple f-latte"
                     cx="160"
                     cy="202"
                     rx="10"
                     ry="2.2"
-                    fill="#E9DDC7"
                   />
                 )}
               </g>
             </g>
             <path
+              class="s-cream"
               d="M124 195 L130 270 Q131 277 138 277 L182 277 Q189 277 190 270 L196 195"
               fill="none"
-              stroke="#F8F5ED"
               stroke-width="2.5"
               stroke-linejoin="round"
               opacity="0.85"
             />
             <line
+              class="s-cream"
               x1="122.5"
               y1="195"
               x2="197.5"
               y2="195"
-              stroke="#F8F5ED"
               stroke-width="2.5"
               stroke-linecap="round"
               opacity="0.9"
             />
             <rect
+              class="f-cream"
               x="134"
               y="269"
               width="52"
               height="5"
               rx="2.5"
-              fill="#F8F5ED"
               opacity="0.3"
             />
             <path
+              class="s-cream"
               d="M134 206 L137.6 256"
-              stroke="#F8F5ED"
               stroke-width="3"
               stroke-linecap="round"
               opacity="0.32"
@@ -452,48 +452,34 @@ export class CoffeeLoader implements ComponentInterface {
             {/* Ready: steam, last drop and check mark */}
             {ready && [
               <path
-                class="anim steam steam-a"
+                class="anim steam steam-a s-cream"
                 d="M147 190 c-5 -7 5 -12 0 -19 c-5 -7 5 -12 0 -19"
                 fill="none"
-                stroke="#F8F5ED"
                 stroke-width="3"
                 stroke-linecap="round"
               />,
               <path
-                class="anim steam steam-b"
+                class="anim steam steam-b s-cream"
                 d="M160 186 c-5 -7 5 -12 0 -19 c-5 -7 5 -12 0 -19"
                 fill="none"
-                stroke="#F8F5ED"
                 stroke-width="3"
                 stroke-linecap="round"
               />,
               <path
-                class="anim steam steam-c"
+                class="anim steam steam-c s-cream"
                 d="M173 190 c-5 -7 5 -12 0 -19 c-5 -7 5 -12 0 -19"
                 fill="none"
-                stroke="#F8F5ED"
                 stroke-width="3"
                 stroke-linecap="round"
               />,
-              <circle
-                class="anim drop"
-                cx="165.5"
-                cy="167"
-                r="2.4"
-                fill="#68432F"
-              />,
+              <circle class="anim drop f-coffee" cx="165.5" cy="167" r="2.4" />,
               <g transform="translate(198 214)">
                 <g class="anim pop">
-                  <circle
-                    r="12"
-                    fill="#244C38"
-                    stroke="#F8F5ED"
-                    stroke-width="2.5"
-                  />
+                  <circle class="f-primary s-cream" r="12" stroke-width="2.5" />
                   <path
+                    class="s-cream"
                     d="M-4.8 0.4 L-1.4 3.8 L5 -3.2"
                     fill="none"
-                    stroke="#F8F5ED"
                     stroke-width="2.4"
                     stroke-linecap="round"
                     stroke-linejoin="round"

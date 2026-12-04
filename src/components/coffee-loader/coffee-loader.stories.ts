@@ -17,7 +17,7 @@ interface CoffeeLoaderArgs {
 }
 
 const meta = {
-  title: 'Components/Coffee Loader',
+  title: 'Composants/Machine (litha-coffee-loader)',
   component: 'litha-coffee-loader',
   tags: ['autodocs'],
   argTypes: {
@@ -62,21 +62,25 @@ export default meta
 
 type Story = StoryObj<CoffeeLoaderArgs>
 
-export const Default: Story = {}
+export const Default: Story = { name: 'Par défaut' }
 
 export const Indeterminate: Story = {
+  name: 'Progression inconnue',
   args: { progress: undefined },
 }
 
 export const Ready: Story = {
+  name: 'Prêt',
   args: { phase: 'ready' },
 }
 
 export const ReducedMotion: Story = {
+  name: 'Mouvements réduits',
   args: { motion: 'reduced' },
 }
 
 export const Sizes: Story = {
+  name: 'Tailles',
   render: (args) =>
     html`<div style="display: flex; align-items: end; gap: 24px">
       ${(['small', 'standard', 'large'] as const).map(
