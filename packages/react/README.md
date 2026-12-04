@@ -5,7 +5,7 @@ Les composants React de
 : une fenêtre de chargement dans laquelle une machine Litha Espresso prépare un
 verre de café pendant que votre application charge.
 
-**[Storybook React](https://tghouaiel-private.github.io/Litha-Coffee-brew/storybook/?path=/story/react_composants-fen%C3%AAtre-litha-coffee-modal--default)**
+**[Storybook React](https://tghouaiel-private.github.io/Litha-Coffee-brew/storybook/?path=/story/react_react-composants-fenetre-litha-coffee-modal--default)**
 
 ## Installation
 

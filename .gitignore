@@ -12,6 +12,9 @@ packages/core/www/
 packages/*/lib/
 packages/core-storybook/dist/
 
+# Example apps build output
+apps/*/dist/
+
 # Angular CLI cache
 .angular/
 

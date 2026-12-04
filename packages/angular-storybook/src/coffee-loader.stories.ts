@@ -7,7 +7,13 @@ import {
   withComponentDescription,
 } from 'litha-coffee-brew-storybook'
 
+import { argsSource } from './source'
+
 const meta = {
+  // Un identifiant propre au Storybook Angular : le Storybook principal, qui
+  // l'affiche par ses `refs`, a les mêmes titres. Avec les mêmes identifiants,
+  // son panneau Code montrerait l'extrait d'un autre Storybook.
+  id: 'angular-composants-machine-litha-coffee-loader',
   title: 'Composants/Machine (litha-coffee-loader)',
   tags: ['autodocs'],
   ...coffeeLoaderMeta,
@@ -23,4 +29,7 @@ export default meta
 
 type Story = StoryObj<CoffeeLoaderArgs>
 
-export const Default: Story = { name: 'Par défaut' }
+export const Default: Story = {
+  name: 'Par défaut',
+  parameters: argsSource('litha-coffee-loader', coffeeLoaderMeta.args),
+}

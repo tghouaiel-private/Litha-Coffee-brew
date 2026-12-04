@@ -1,7 +1,7 @@
 {
   "name": "litha-coffee-brew-monorepo",
   "private": true,
-  "description": "Monorepo de Litha Coffee Brew : les Web Components, leurs adaptateurs React et Angular, et leurs Storybooks.",
+  "description": "Monorepo de Litha Coffee Brew : les Web Components, leurs adaptateurs React et Angular, leurs Storybooks et deux applications d'exemple.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tghouaiel-private/Litha-Coffee-brew.git"
@@ -13,7 +13,9 @@
     "packages/angular",
     "packages/core-storybook",
     "packages/react-storybook",
-    "packages/angular-storybook"
+    "packages/angular-storybook",
+    "apps/react-example",
+    "apps/angular-example"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
@@ -24,6 +26,8 @@
     "dev:storybook": "node scripts/wait-for-storybooks.mjs && npm run dev -w litha-coffee-brew-storybook",
     "dev:react": "npm run dev -w litha-coffee-brew-react-storybook",
     "dev:angular": "npm run dev -w litha-coffee-brew-angular-storybook",
+    "example:react": "npm run build:packages && npm run dev -w litha-coffee-brew-react-example",
+    "example:angular": "npm run build:packages && npm run dev -w litha-coffee-brew-angular-example",
     "fix": "eslint --fix . && prettier --write .",
     "lint": "eslint . && prettier --check .",
     "prepare": "husky",

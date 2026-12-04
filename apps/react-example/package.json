@@ -1,0 +1,24 @@
+{
+  "name": "litha-coffee-brew-react-example",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "Application React d'exemple qui utilise litha-coffee-brew-react.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build",
+    "dev": "vite --port 5173",
+    "preview": "vite preview --port 5173"
+  },
+  "dependencies": {
+    "litha-coffee-brew-react": "0.0.0-development",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}
