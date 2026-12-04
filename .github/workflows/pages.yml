@@ -39,8 +39,10 @@ jobs:
       - run: npm run build:site
         env:
           # Where the main Storybook finds the React and Angular ones.
-          STORYBOOK_REACT_URL: ${{ steps.pages.outputs.base_url }}/storybook/react
-          STORYBOOK_ANGULAR_URL: ${{ steps.pages.outputs.base_url }}/storybook/angular
+          STORYBOOK_REACT_URL:
+            ${{ steps.pages.outputs.base_url }}/storybook/react
+          STORYBOOK_ANGULAR_URL:
+            ${{ steps.pages.outputs.base_url }}/storybook/angular
       - uses: actions/upload-pages-artifact@v4
         with:
           path: www
