@@ -1,7 +1,10 @@
 name: Pages
 
-# Publishes the demo page (demo/index.html) and Storybook to GitHub Pages:
-# https://tghouaiel-private.github.io/Litha-Coffee-brew/
+# Publishes the demo page (packages/core/demo/index.html) and the Storybooks to
+# GitHub Pages: https://tghouaiel-private.github.io/Litha-Coffee-brew/
+#   /storybook/          Web Components, composing the two below
+#   /storybook/react/    React
+#   /storybook/angular/  Angular
 
 on:
   push:
@@ -22,7 +25,7 @@ env:
 
 jobs:
   build:
-    name: Build demo & Storybook
+    name: Build demo & Storybooks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -31,8 +34,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm run build:site
-      - uses: actions/configure-pages@v5
+        env:
+          # Where the main Storybook finds the React and Angular ones.
+          STORYBOOK_REACT_URL:
+            ${{ steps.pages.outputs.base_url }}/storybook/react
+          STORYBOOK_ANGULAR_URL:
+            ${{ steps.pages.outputs.base_url }}/storybook/angular
       - uses: actions/upload-pages-artifact@v4
         with:
           path: www

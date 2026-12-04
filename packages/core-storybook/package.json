@@ -1,0 +1,28 @@
+{
+  "name": "litha-coffee-brew-storybook",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "Storybook Web Components de Litha Coffee Brew, et les métadonnées de stories partagées avec les Storybooks React et Angular.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "npm run build:lib && storybook build",
+    "build:lib": "tsc -p tsconfig.lib.json",
+    "dev": "storybook dev -p 6006"
+  },
+  "dependencies": {
+    "litha-coffee-brew": "0.0.0-development"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "11.0.2",
+    "@storybook/web-components-vite": "11.0.2",
+    "lit": "3.3.3",
+    "storybook": "11.0.2",
+    "typescript": "5.9.3"
+  }
+}

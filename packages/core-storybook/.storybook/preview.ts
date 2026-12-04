@@ -4,10 +4,10 @@ import { setCustomElementsManifest } from '@storybook/web-components-vite'
 import {
   defineCustomElementLithaCoffeeLoader,
   defineCustomElementLithaCoffeeModal,
-} from '../components'
-import customElements from '../dist/custom-elements.json'
+} from 'litha-coffee-brew'
+import customElements from 'litha-coffee-brew/custom-elements.json'
 
-// Registers the built Stencil components (run `stencil build` first). The
+// Registers the built Stencil components (build packages/core first). The
 // custom-elements build is imported statically so Vite bundles it: the lazy
 // `loader` build imports its chunks at runtime and breaks `storybook build`.
 defineCustomElementLithaCoffeeLoader()

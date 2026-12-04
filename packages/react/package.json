@@ -1,0 +1,61 @@
+{
+  "name": "litha-coffee-brew-react",
+  "version": "0.0.0-development",
+  "description": "Composants React pour litha-coffee-brew : la fenêtre de chargement et la machine à café de Litha Espresso.",
+  "keywords": [
+    "react",
+    "litha-coffee-brew",
+    "web-components",
+    "stencil",
+    "loader",
+    "coffee",
+    "modal",
+    "litha"
+  ],
+  "homepage": "https://github.com/tghouaiel-private/Litha-Coffee-brew/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/tghouaiel-private/Litha-Coffee-brew/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tghouaiel-private/Litha-Coffee-brew.git",
+    "directory": "packages/react"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "files": [
+    "lib/"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@stencil/react-output-target": "^1.8.2",
+    "litha-coffee-brew": "0.0.0-development"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
