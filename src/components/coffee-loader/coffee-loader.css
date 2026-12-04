@@ -7,24 +7,28 @@
   line-height: 0;
 }
 
-/* The drawing is 320 × 360; the size only sets the width. */
+/*
+ * The drawing is 320 × 360; the size only sets the width.
+ * --litha-coffee-loader-width overrides the size with any other width.
+ */
 .loader {
   box-sizing: border-box;
+  width: var(--litha-coffee-loader-width, var(--size-width));
   aspect-ratio: 320 / 360;
   font-family: var(--litha-coffee-loader-font);
   color: #292b26;
 }
 
 [data-size='small'] {
-  width: 48px;
+  --size-width: 48px;
 }
 
 [data-size='standard'] {
-  width: 120px;
+  --size-width: 120px;
 }
 
 [data-size='large'] {
-  width: 320px;
+  --size-width: 320px;
 }
 
 svg {
