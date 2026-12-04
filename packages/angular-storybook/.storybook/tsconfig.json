@@ -7,5 +7,5 @@
     "strict": true,
     "target": "ES2022"
   },
-  "include": ["../src/**/*.stories.ts", "./preview.ts"]
+  "include": ["../src/**/*.ts", "./preview.ts"]
 }

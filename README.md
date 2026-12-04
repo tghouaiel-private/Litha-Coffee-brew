@@ -58,6 +58,8 @@ Un monorepo npm (workspaces) :
 | `packages/core-storybook`    | Le Storybook principal (Web Components) et les contrôles de stories partagés par les trois Storybooks. |
 | `packages/react-storybook`   | Le Storybook React, affiché dans le Storybook principal.                                               |
 | `packages/angular-storybook` | Le Storybook Angular, affiché dans le Storybook principal.                                             |
+| `apps/react-example`         | Une application React (Vite) qui utilise `litha-coffee-brew-react`.                                    |
+| `apps/angular-example`       | Une application Angular qui utilise `litha-coffee-brew-angular`.                                       |
 
 ## Développement
 
@@ -65,9 +67,11 @@ Un monorepo npm (workspaces) :
 npm install
 npm run dev     # Stencil en mode watch, et les trois Storybooks :
                 # http://localhost:6006 (React sur 6008, Angular sur 6007)
+npm run example:react     # l'application React : http://localhost:5173
+npm run example:angular   # l'application Angular : http://localhost:4200
 npm test        # tests unitaires
 npm run lint    # ESLint + Prettier
-npm run build   # build de production de tous les paquets et Storybooks
+npm run build   # build de production des paquets, Storybooks et applications
 ```
 
 Après une modification d'un composant, relancez `npm run build:packages` pour

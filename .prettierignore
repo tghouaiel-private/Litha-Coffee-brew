@@ -6,6 +6,7 @@ packages/core/www/
 packages/*/lib/
 packages/core-storybook/dist/
 storybook-static/
+apps/*/dist/
 .angular/
 /www/
 

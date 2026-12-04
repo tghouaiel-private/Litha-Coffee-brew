@@ -26,8 +26,8 @@ export interface CoffeeModalArgs {
  * Le titre, les tags et le nom des stories restent écrits dans chaque fichier
  * de stories : Storybook les lit sans exécuter le code. Pour la même raison,
  * cet objet ne contient que des valeurs littérales, sans appel ni variable :
- * sinon, les extraits « Show code » des Storybooks React et Angular perdent
- * tous leurs `args`.
+ * sinon, les extraits « Show code » que Storybook écrit sur son serveur
+ * (Storybooks Web Components et React) perdent tous leurs `args`.
  */
 export const coffeeModalMeta = {
   parameters: {
