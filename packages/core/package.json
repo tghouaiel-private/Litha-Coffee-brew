@@ -1,0 +1,71 @@
+{
+  "name": "litha-coffee-brew",
+  "version": "0.0.0-development",
+  "description": "Accessible, themable coffee-brewing loading modal and loader web components for Litha Espresso, built with Stencil.",
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "stencil",
+    "loader",
+    "spinner",
+    "coffee",
+    "modal",
+    "dialog",
+    "progress",
+    "loading",
+    "litha"
+  ],
+  "homepage": "https://github.com/tghouaiel-private/Litha-Coffee-brew/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/tghouaiel-private/Litha-Coffee-brew/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tghouaiel-private/Litha-Coffee-brew.git",
+    "directory": "packages/core"
+  },
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./components/index.d.ts",
+      "default": "./components/index.js"
+    },
+    "./components": {
+      "types": "./components/index.d.ts",
+      "default": "./components/index.js"
+    },
+    "./components/*": "./components/*",
+    "./loader": {
+      "types": "./loader/index.d.ts",
+      "import": "./loader/index.js",
+      "require": "./loader/index.cjs.js"
+    },
+    "./package.json": "./package.json",
+    "./custom-elements.json": "./dist/custom-elements.json"
+  },
+  "main": "./dist/index.cjs.js",
+  "module": "./components/index.js",
+  "types": "./components/index.d.ts",
+  "collection": "./dist/collection/collection-manifest.json",
+  "customElements": "./dist/custom-elements.json",
+  "files": [
+    "components/",
+    "dist/",
+    "loader/"
+  ],
+  "scripts": {
+    "build": "stencil build",
+    "dev": "stencil build --watch --serve --port 3333 --no-open",
+    "test": "stencil test --spec --passWithNoTests"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@stencil/angular-output-target": "1.6.0",
+    "@stencil/core": "4.45.6",
+    "@stencil/react-output-target": "1.8.2",
+    "typescript": "5.9.3"
+  }
+}

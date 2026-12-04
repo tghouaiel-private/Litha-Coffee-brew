@@ -1,62 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite'
 import { html, nothing } from 'lit'
+import type { CoffeeModalCloseDetail } from 'litha-coffee-brew'
+import { fn } from 'storybook/test'
 
-import type {
-  CoffeeLoaderMotion,
-  CoffeeLoaderPhase,
-} from '../coffee-loader/coffee-loader'
-import type { CoffeeModalVariant } from './coffee-modal'
-
-interface CoffeeModalArgs {
-  open: boolean
-  phase: CoffeeLoaderPhase
-  progress?: number
-  indeterminate: boolean
-  motion: CoffeeLoaderMotion
-  variant: CoffeeModalVariant
-  heading?: string
-  message?: string
-}
+import type { CoffeeModalArgs } from './shared/coffee-modal'
+import { coffeeModalMeta, wait } from './shared/coffee-modal'
 
 const meta = {
   title: 'Composants/Fenêtre (litha-coffee-modal)',
-  component: 'litha-coffee-modal',
   tags: ['autodocs'],
-  parameters: {
-    layout: 'fullscreen',
-    // An open modal covers its whole frame: give each story its own iframe
-    // so the docs page stays readable.
-    docs: { story: { inline: false, iframeHeight: 720 } },
-  },
-  argTypes: {
-    open: { control: 'boolean' },
-    phase: {
-      control: { type: 'inline-radio' },
-      options: ['brewing', 'ready'],
-    },
-    progress: {
-      control: { type: 'range', min: 0, max: 100, step: 1 },
-    },
-    indeterminate: { control: 'boolean' },
-    motion: {
-      control: { type: 'inline-radio' },
-      options: ['full', 'reduced'],
-    },
-    variant: {
-      control: { type: 'inline-radio' },
-      options: ['auto', 'card', 'sheet'],
-    },
-    heading: { control: 'text' },
-    message: { control: 'text' },
-  },
-  args: {
-    open: true,
-    phase: 'brewing',
-    progress: 64,
-    indeterminate: false,
-    motion: 'full',
-    variant: 'auto',
-  },
+  ...coffeeModalMeta,
+  component: 'litha-coffee-modal',
   render: ({
     open,
     phase,
@@ -138,8 +92,6 @@ export const CustomMedia: Story = {
     </litha-coffee-modal>`,
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
 /** `brew()` avec une tâche qui indique sa progression, comme dans une vraie application. */
 export const Simulated: Story = {
   name: 'Simulation avec brew()',
@@ -183,6 +135,41 @@ export const English: Story = {
       <litha-coffee-modal
         motion=${motion}
         variant=${variant}
+      ></litha-coffee-modal>
+    </div>`
+  },
+}
+
+interface CoffeeModalEventsArgs extends CoffeeModalArgs {
+  onLithaOpen: () => void
+  onLithaReady: () => void
+  onLithaClose: (event: CustomEvent<CoffeeModalCloseDetail>) => void
+}
+
+/** `lithaOpen`, `lithaReady` et `lithaClose` arrivent dans l'onglet Actions. */
+export const Events: StoryObj<CoffeeModalEventsArgs> = {
+  name: 'Événements',
+  args: {
+    open: false,
+    onLithaOpen: fn(),
+    onLithaReady: fn(),
+    onLithaClose: fn(),
+  },
+  render: ({ motion, variant, onLithaOpen, onLithaReady, onLithaClose }) => {
+    const start = (event: Event) => {
+      const modal = (event.target as HTMLElement)
+        .nextElementSibling as HTMLLithaCoffeeModalElement
+      void modal.brew(wait(2000))
+    }
+
+    return html`<div style="padding: 24px">
+      <button type="button" @click=${start}>Préparer un café</button>
+      <litha-coffee-modal
+        motion=${motion}
+        variant=${variant}
+        @lithaOpen=${onLithaOpen}
+        @lithaReady=${onLithaReady}
+        @lithaClose=${onLithaClose}
       ></litha-coffee-modal>
     </div>`
   },

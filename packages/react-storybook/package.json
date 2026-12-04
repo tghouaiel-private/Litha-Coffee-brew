@@ -1,0 +1,24 @@
+{
+  "name": "litha-coffee-brew-react-storybook",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "Storybook React de Litha Coffee Brew, intégré au Storybook principal.",
+  "type": "module",
+  "scripts": {
+    "build": "storybook build",
+    "dev": "storybook dev -p 6008 --no-open"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "11.0.2",
+    "@storybook/react-vite": "11.0.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "litha-coffee-brew-react": "0.0.0-development",
+    "litha-coffee-brew-storybook": "0.0.0-development",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "11.0.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

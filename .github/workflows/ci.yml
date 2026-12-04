@@ -13,6 +13,8 @@ env:
 
 jobs:
   check:
+    # `npm run build` builds every package: the core, the React and Angular
+    # wrappers, and the three Storybooks.
     name: Lint, build & test
     runs-on: ubuntu-latest
     steps:
@@ -45,7 +47,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # The published packages only; the Storybooks are not released.
+      - run: npm run build:packages
+      # multi-semantic-release: litha-coffee-brew, litha-coffee-brew-react and
+      # litha-coffee-brew-angular, each with its own version and tags.
       - run: npm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,16 +1,25 @@
 node_modules/
 *.log
 
-# Stencil build output
-# (leading slash = repo root only, so src/components/ is not ignored)
-/.stencil/
-/components/
-/dist/
-/loader/
-/www/
+# Stencil build output (packages/core)
+packages/core/.stencil/
+packages/core/components/
+packages/core/dist/
+packages/core/loader/
+packages/core/www/
+
+# Wrapper and shared-stories build output
+packages/*/lib/
+packages/core-storybook/dist/
+
+# Angular CLI cache
+.angular/
 
 # Storybook build output
-/storybook-static/
+storybook-static/
+
+# Assembled GitHub Pages site (npm run build:site)
+/www/
 
 .DS_Store
 

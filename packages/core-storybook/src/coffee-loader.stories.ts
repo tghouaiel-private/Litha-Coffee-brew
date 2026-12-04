@@ -1,52 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite'
 import { html, nothing } from 'lit'
 
-import type {
-  CoffeeLoaderMotion,
-  CoffeeLoaderPhase,
-  CoffeeLoaderSize,
-} from './coffee-loader'
-
-interface CoffeeLoaderArgs {
-  size: CoffeeLoaderSize
-  progress?: number
-  phase: CoffeeLoaderPhase
-  indeterminate: boolean
-  motion: CoffeeLoaderMotion
-  label: string
-}
+import type { CoffeeLoaderArgs } from './shared/coffee-loader'
+import { coffeeLoaderMeta } from './shared/coffee-loader'
 
 const meta = {
   title: 'Composants/Machine (litha-coffee-loader)',
-  component: 'litha-coffee-loader',
   tags: ['autodocs'],
-  argTypes: {
-    size: {
-      control: { type: 'select' },
-      options: ['small', 'standard', 'large'],
-    },
-    progress: {
-      control: { type: 'range', min: 0, max: 100, step: 1 },
-    },
-    phase: {
-      control: { type: 'inline-radio' },
-      options: ['brewing', 'ready'],
-    },
-    indeterminate: { control: 'boolean' },
-    motion: {
-      control: { type: 'inline-radio' },
-      options: ['full', 'reduced'],
-    },
-    label: { control: 'text' },
-  },
-  args: {
-    size: 'large',
-    progress: 62,
-    phase: 'brewing',
-    indeterminate: false,
-    motion: 'full',
-    label: 'Préparation du café',
-  },
+  ...coffeeLoaderMeta,
+  component: 'litha-coffee-loader',
   render: ({ size, progress, phase, indeterminate, motion, label }) =>
     html`<litha-coffee-loader
       size=${size}
